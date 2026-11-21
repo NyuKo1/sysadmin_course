@@ -17,4 +17,10 @@ window.LEADERBOARD_GAMES = {
     { id: "l06-uefi", title: "UEFI" },
     { id: "l06-boss", title: "Босс" },
   ],
+  l07: [
+    { id: "l07-units", title: "Гигабайты" },
+    { id: "l07-fs", title: "Файловые системы" },
+    { id: "l07-layout", title: "Разметка" },
+    { id: "l07-boss", title: "Босс" },
+  ],
 };

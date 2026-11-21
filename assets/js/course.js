@@ -13,7 +13,7 @@ window.COURSE = [
   { month: 2, title: "Сборка, BIOS и система", district: "Процессорск", lessons: [
     { n: 5, title: "Как собирают ПК", file: "lessons/05.html", pass: "75fd66c2", buildPass: "6542e424", season: 2 },
     { n: 6, title: "Что бывает после кнопки: POST, BIOS, UEFI", file: "lessons/06.html", pass: "b6db0a31", buildPass: "3df48411", season: 2 },
-    { n: 7, title: "Диски и разделы" },
+    { n: 7, title: "Диски и разделы", file: "lessons/07.html", pass: "cf0f1ee4", buildPass: "fe43e0ed", season: 2 },
     { n: 8, title: "Установка Windows 10 LTSC и драйверы" },
   ]},
   { month: 3, title: "Как работают программы", district: "Драйверная улица", lessons: [
