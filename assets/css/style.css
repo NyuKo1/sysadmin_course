@@ -158,9 +158,6 @@ details.deeper[open] summary { margin-bottom: 8px; }
 .month li a { color: var(--text); }
 .month li.done .n { color: var(--led); }
 
-.levels { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
-.levels li { font-family: var(--mono); font-size: 14px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
-.levels li b { color: var(--led); font-weight: 600; }
 
 /* ---------- урок ---------- */
 .lesson-head { padding: 28px 0 4px; }
@@ -1506,4 +1503,25 @@ ul.check li::before { content: "✓"; position: absolute; left: 4px; color: var(
   .dk-drow { flex-direction: column; }
   .dk-dhead { flex: none; flex-direction: row; flex-wrap: wrap; gap: 8px; }
   .dk-dname { margin-left: 8px; }
+}
+
+/* Разбор в блоке «Разберём на уроке»: открывается после игры (lesson.js, класс opened) */
+.lock-note .lock-open { display: none; }
+.lock-note.opened { border-style: solid; border-color: var(--led-dim); background: rgba(92,242,154,.05); }
+.lock-note.opened::before { content: "🔓 Разбор открыт: игра пройдена"; color: var(--led); }
+.lock-note.opened .lock-open { display: block; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 15px; }
+.lock-note .lock-open > :first-child { margin-top: 0; }
+.lock-note .lock-open > :last-child { margin-bottom: 0; }
+
+/* Режим «проще» в играх арены */
+.ar-easy { font: 600 11px var(--mono); text-transform: uppercase; color: var(--blue); border: 1px solid var(--blue); border-radius: 999px; padding: 1px 7px; }
+.ar-easy-note { background: rgba(108,199,255,.08); border-left: 3px solid var(--blue); padding: 8px 12px; border-radius: 4px; }
+
+/* Телефон: вкладки UEFI переносятся, а не прячутся за краем; разделы в «Управлении дисками» крупнее для пальца */
+@media (max-width: 560px) {
+  .bx-u-tabs { flex-wrap: wrap; overflow-x: visible; padding-bottom: 4px; }
+  .bx-u-tab { border: 1px solid #23407a; border-radius: 6px; padding: 4px 10px; }
+  .dk-vols { flex-wrap: wrap; }
+  .dk-vol { flex: 1 1 calc(50% - 3px) !important; min-height: 48px; }
+  .dk-vol b, .dk-vol i { white-space: normal; }
 }

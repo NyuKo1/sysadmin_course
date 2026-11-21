@@ -107,11 +107,6 @@
             </li>`).join("")}
         </ol>
       </li>`).join("");
-
-    const lv = document.getElementById("levels");
-    if (lv && window.LEVELS) {
-      lv.innerHTML = window.LEVELS.map((l) => `<li><b>${l.name}</b> ${l.xp} XP</li>`).join("");
-    }
   }
 
   document.addEventListener("DOMContentLoaded", () => { renderMap(); renderInstall(); });

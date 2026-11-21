@@ -316,7 +316,7 @@ and press a key_</pre></div>`;
         scr.innerHTML = `<div class="bx-vendor"><b>${esc(m.vendor)}</b><div class="bx-vhint" data-hint>Press <u>${esc(m.setup)}</u> to enter Setup · <u>${esc(m.key)}</u> for Boot Menu</div><div class="bx-vbar"><i data-vbar></i></div></div>`;
         ui.querySelectorAll(".bx-key").forEach((b) => (b.disabled = false));
         const bar = scr.querySelector("[data-vbar]");
-        const win = m.window || 3000;
+        const win = (m.window || 3000) * (L.easy ? 1.6 : 1);
         menuState = { t0: performance.now(), win, open: true };
         const step = (ts) => {
           if (!menuState || !menuState.open || !api.alive) return;
@@ -427,8 +427,8 @@ and press a key_</pre></div>`;
     mount(root, L, api) {
       const T = Timers();
       const tpm = L.mode === "tpm";
-      const speed = (L.speed || 7) * 1000;
-      const gap = (L.gap || 3) * 1000;
+      const speed = (L.speed || 7) * 1000 * (L.easy ? 1.5 : 1);
+      const gap = (L.gap || 3) * 1000 * (L.easy ? 1.4 : 1);
       const queue = [];
       const pool = L.pool;
       let bag = U.shuffle(pool);
@@ -915,7 +915,7 @@ and press a key_</pre></div>`;
           T.frame(loop);
         }
         function openEvent(ev) {
-          const time = (ev.time || L.react || 6) * 1000;
+          const time = (ev.time || L.react || 6) * 1000 * (L.easy ? 1.6 : 1);
           cur = { ev, t0: performance.now(), time };
           if (ev.fx) room.classList.add(ev.fx);
           gl.src = GIF("glitch-laugh");

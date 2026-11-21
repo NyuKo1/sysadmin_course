@@ -51,7 +51,7 @@
     mount(root, L, api) {
       const T = Timers();
       const deck = shuffle(L.cards).slice(0, L.count || L.cards.length);
-      const per = (L.per || 15) * 1000;
+      const per = (L.per || 15) * 1000 * (L.easy ? 1.6 : 1);
       let i = 0, right = 0, t0 = 0, locked = false, stopped = false;
 
       root.innerHTML = `

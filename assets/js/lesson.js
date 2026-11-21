@@ -114,6 +114,11 @@
 
     function apply() {
       stages.forEach((el) => el.classList.toggle("unlocked", Number(el.dataset.stage) <= open));
+      // «Разберём на уроке»: разбор открывается, когда выиграна игра после этого блока теории
+      document.querySelectorAll(".lock-note").forEach((note) => {
+        const sec = note.closest("[data-stage]");
+        note.classList.toggle("opened", open > (sec ? Number(sec.dataset.stage) : 0));
+      });
       document.querySelectorAll(".steps a[href^='#']").forEach((a) => {
         const t = document.querySelector(a.getAttribute("href"));
         a.classList.toggle("locked", !!(t && t.dataset.stage && Number(t.dataset.stage) > open));

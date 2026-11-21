@@ -321,6 +321,30 @@
     const PASS = Math.min(cfg.passLevel || LV.length, LV.length);
     let s = null, inst = null, timer = 0, runSeq = 0;
 
+    // ---------- режим «проще» ----------
+    // Появляется после EASY_AFTER проигранных забегов (счётчик на устройстве, «fails-id»).
+    // Больше жизней, в 1,5 раза больше времени, без жёсткого лимита, подсказки включены.
+    // Очки в этом режиме идут вполовину, чтобы рейтинг класса оставался честным.
+    const EASY_AFTER = 2;
+    const failKey = "fails-" + id;
+    const fails = () => Number(store(failKey)) || 0;
+    const easyOpen = () => fails() >= EASY_AFTER;
+    const easyRow = () => easyOpen()
+      ? `<p class="ar-easy-note">Не получается? Есть <b>режим проще</b>: +2 жизни, больше времени, подсказки. Очки идут вполовину.</p>`
+      : "";
+    const easyBtn = () => easyOpen() ? `<button class="btn ghost" data-act="easy">Играть проще</button>` : "";
+    // Уровень с поправками режима «проще». Движки читают L.easy для своих таймеров.
+    function lvl(i) {
+      const L = LV[i];
+      if (!s || !s.easy) return L;
+      const e = Object.assign({}, L, { easy: true, time: Math.round((L.time || 120) * 1.5), limit: false });
+      if (L.hints === "quiet") e.hints = "live";
+      if (L.hints === "none") e.hints = "list";
+      if (L.labels === false) e.labels = true;
+      if (L.options) e.options = Math.max(3, L.options - 2);
+      return e;
+    }
+
     const lb = () => window.Leaderboard;
     function whoLine() {
       const L = lb();
@@ -347,19 +371,21 @@
           <ol class="ar-levels">${LV.map((l, i) => `<li${i < PASS ? ' class="pass"' : ""}><b>${l.name}</b>${i === PASS - 1 ? ' <span class="ar-tag">зачёт</span>' : ""}</li>`).join("")}</ol>
           <p class="muted mono">Жизней: ${LIVES} · для зачёта пройди ${PASS} ${PASS === 1 ? "уровень" : PASS < 5 ? "уровня" : "уровней"} · рекорд: ${U.num(getBest(id))}</p>
           ${whoLine()}
-          <div class="game-row"><button class="btn" data-act="start">Играть</button></div>
+          ${easyRow()}
+          <div class="game-row"><button class="btn" data-act="start">Играть</button>${easyBtn()}</div>
         </div>`;
     }
 
-    function start() {
-      s = { i: 0, score: 0, lives: LIVES, streak: 0, bestStreak: 0, mistakes: [], cleared: 0, won: false, t0: Date.now(), over: false };
+    function start(easy) {
+      const max = LIVES + (easy ? 2 : 0);
+      s = { easy: !!easy, max, i: 0, score: 0, lives: max, streak: 0, bestStreak: 0, mistakes: [], cleared: 0, won: false, t0: Date.now(), over: false };
       brief();
     }
 
     function brief(again) {
       stop();
       A.modal.closeAll();
-      const L = LV[s.i];
+      const L = lvl(s.i);
       const t = L.time || 120;
       el.innerHTML = `
         <div class="game-intro ar-panel ar-brief">
@@ -376,13 +402,13 @@
 
     function hearts() {
       const n = Math.max(0, s.lives);
-      return "♥".repeat(n) + "♡".repeat(Math.max(0, LIVES - n));
+      return "♥".repeat(n) + "♡".repeat(Math.max(0, (s.max || LIVES) - n));
     }
     function mult() { return 1 + Math.min(Math.max(s.streak - 1, 0), 8) * 0.25; }
 
     function play() {
       stop();
-      const L = LV[s.i];
+      const L = lvl(s.i);
       runSeq++;
       const run = runSeq;
       s.playing = true;
@@ -397,6 +423,7 @@
             <span>Очки <b data-score>${U.num(s.score)}</b></span>
             <span class="ar-combo" data-combo hidden></span>
             <span class="ar-lives" data-lives aria-label="Жизни">${hearts()}</span>
+            ${s.easy ? `<span class="ar-easy" title="Режим проще: очки вполовину">проще</span>` : ""}
             <span class="ar-clock${L.limit ? " limit" : ""}" data-clock>${U.clock(s.left)}</span>
             <button class="ar-snd" type="button" data-act="sound" aria-pressed="${SND.on}" aria-label="Звук" title="Звук">${SND.on ? "♪" : "×♪"}</button>
           </div>
@@ -420,7 +447,7 @@
     function tick() {
       if (!s || !s.playing) return;
       s.left--;
-      const L = LV[s.i];
+      const L = lvl(s.i);
       const c = el.querySelector("[data-clock]");
       const bar = el.querySelector("[data-bar]");
       if (c) c.textContent = s.left > 0 ? U.clock(s.left) : L.limit ? "0:00" : "без бонуса";
@@ -476,7 +503,7 @@
           if (!live()) return 0;
           s.streak++;
           s.bestStreak = Math.max(s.bestStreak, s.streak);
-          const g = Math.round(pts * mult());
+          const g = Math.round(pts * mult() * (s.easy ? 0.5 : 1));
           s.score += g;
           s.lvScore += g;
           updHud();
@@ -531,13 +558,14 @@
       s.playing = false;
       stop();
       A.modal.closeAll();
-      const L = LV[s.i];
+      const L = lvl(s.i);
       const rows = [["Очки за ходы", s.lvScore]];
       extra.forEach((e) => rows.push([e.label, Math.max(0, Math.round(e.pts))]));
       const tb = Math.max(0, s.left) * (L.timeBonus || 3);
       rows.push(["Бонус за время", tb]);
       const clean = s.lvMiss === 0 ? (L.clean !== undefined ? L.clean : 100 * (s.i + 1)) : 0;
       rows.push(["Без ошибок", clean]);
+      if (s.easy) for (let r = 1; r < rows.length; r++) rows[r][1] = Math.round(rows[r][1] / 2);
       const add = rows.slice(1).reduce((a, r) => a + r[1], 0);
       s.score += add;
       s.cleared = Math.max(s.cleared, s.i + 1);
@@ -575,6 +603,8 @@
       A.modal.closeAll();
       const prev = getBest(id);
       setBest(id, s.score);
+      if (!s.won) store(failKey, String(fails() + 1));
+      else if (!s.easy) store(failKey, "0");
       const time = Math.round((Date.now() - s.t0) / 1000);
       const all = s.cleared >= LV.length;
       if (lb() && lb().submit) {
@@ -597,7 +627,8 @@
           ${review ? `<p><b>Разбор ошибок</b></p><ol class="review">${review}</ol>` : `<p>Ни одной ошибки. Бит доволен.</p>`}
           ${whoLine()}
           ${lb() && lb().render ? `<div class="ar-lb" data-leaderboard="${id}" data-compact="1"></div>` : ""}
-          <div class="game-row"><button class="btn" data-act="start">Ещё раз</button></div>
+          ${s.won ? "" : easyRow()}
+          <div class="game-row"><button class="btn" data-act="start">Ещё раз</button>${easyBtn()}</div>
         </div>`;
       const box = el.querySelector(".ar-lb");
       if (box) try { lb().render(box); } catch (e) { box.remove(); }
@@ -607,7 +638,8 @@
       const a = e.target.closest("[data-act]");
       if (!a || !el.contains(a)) return;
       const act = a.dataset.act;
-      if (act === "start") start();
+      if (act === "start") start(false);
+      else if (act === "easy") start(true);
       else if (act === "go") play();
       else if (act === "next") { s.i++; brief(); }
       else if (act === "finish") finish();
