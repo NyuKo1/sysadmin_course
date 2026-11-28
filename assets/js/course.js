@@ -14,7 +14,7 @@ window.COURSE = [
     { n: 5, title: "Как собирают ПК", file: "lessons/05.html", pass: "75fd66c2", buildPass: "6542e424", season: 2 },
     { n: 6, title: "Что бывает после кнопки: POST, BIOS, UEFI", file: "lessons/06.html", pass: "b6db0a31", buildPass: "3df48411", season: 2 },
     { n: 7, title: "Диски и разделы", file: "lessons/07.html", pass: "cf0f1ee4", buildPass: "fe43e0ed", season: 2 },
-    { n: 8, title: "Установка Windows 10 LTSC и драйверы" },
+    { n: 8, title: "Установка Windows 10 LTSC и драйверы", file: "lessons/08.html", pass: "15447753", buildPass: "bb89a2c3", season: 2 },
   ]},
   { month: 3, title: "Как работают программы", district: "Драйверная улица", lessons: [
     { n: 9, title: "Что такое ОС" },

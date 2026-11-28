@@ -48,12 +48,17 @@ var MAX_SCORE = {
   "l07-fs": 20000,
   "l07-layout": 20000,
   "l07-boss": 25000,
+  "l08-pick": 20000,
+  "l08-setup": 20000,
+  "l08-drivers": 20000,
+  "l08-boss": 25000,
 };
 // Какие игры входят в урок (для «Общего зачёта» по уроку).
 var LESSONS = {
   l05: ["l05-compat", "l05-build", "l05-fix"],
   l06: ["l06-boot", "l06-guard", "l06-uefi", "l06-boss"],
   l07: ["l07-units", "l07-fs", "l07-layout", "l07-boss"],
+  l08: ["l08-pick", "l08-setup", "l08-drivers", "l08-boss"],
 };
 var MIN_SECONDS = 15;    // не чаще одной отправки за столько секунд на ученика
 var MAX_PIN_FAILS = 5;   // столько неверных PIN за 10 минут, потом пауза

@@ -23,4 +23,10 @@ window.LEADERBOARD_GAMES = {
     { id: "l07-layout", title: "Разметка" },
     { id: "l07-boss", title: "Босс" },
   ],
+  l08: [
+    { id: "l08-pick", title: "Какая Windows" },
+    { id: "l08-setup", title: "Установщик" },
+    { id: "l08-drivers", title: "Драйверы" },
+    { id: "l08-boss", title: "Босс" },
+  ],
 };

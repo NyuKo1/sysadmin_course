@@ -1525,3 +1525,99 @@ ul.check li::before { content: "✓"; position: absolute; left: 4px; color: var(
   .dk-vol { flex: 1 1 calc(50% - 3px) !important; min-height: 48px; }
   .dk-vol b, .dk-vol i { white-space: normal; }
 }
+
+/* ---------- Урок 8: установщик Windows, Boot Menu, Rufus, Диспетчер устройств (arena-win.js) ---------- */
+.wn-run { display: grid; gap: 10px; }
+.wn-steps { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.wn-steps span { font: 600 11px var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.wn-steps span.done { border-color: var(--led-dim); color: var(--led); }
+.wn-steps span.now { border-color: var(--copper); color: var(--copper); background: rgba(224,164,88,.1); }
+.wn-screen, .wn-shot { border: 1px solid #2c4a6e; border-radius: var(--radius); background: #0f1a2b; overflow: hidden; }
+.wn-bar { display: flex; justify-content: space-between; padding: 6px 12px; background: #17304f; color: #dbe8ff; font-size: 13px; }
+.wn-body { padding: 14px 16px 16px; }
+.wn-body h4 { margin: 0 0 8px; font-size: 18px; color: #eaf2ff; font-weight: 600; }
+.wn-text { margin: 0 0 10px; color: #b9c8de; font-size: 15px; }
+.wn-hint { margin: 0 0 10px; color: var(--blue); font-size: 14px; }
+.wn-opts { grid-template-columns: 1fr; }
+.wn-opts .choice { background: #13233a; border-color: #2c4a6e; color: #eaf2ff; }
+.wn-opts .choice.sel { border-color: var(--blue); background: #183658; }
+.wn-box { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; border: 1px solid #6a8bb5; border-radius: 3px; font-size: 13px; vertical-align: -3px; }
+.wn-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+/* OOBE: тёмно-синий экран первого запуска */
+.wn-oobe { background: #0b2547; border-color: #2a5b97; }
+.wn-oobe .wn-body { text-align: center; }
+.wn-oobe .wn-body h4 { font-size: 20px; font-weight: 300; }
+.wn-oobe .wn-opts { max-width: 520px; margin: 0 auto; text-align: left; }
+/* Boot Menu и чёрные экраны загрузки */
+.wn-boot { background: #050605; border-color: #333; }
+.wn-boot .wn-bar { background: #1a1a1a; color: #c8c8c8; font-family: var(--mono); }
+.wn-boot .wn-body h4, .wn-boot .wn-text { font-family: var(--mono); color: #d8d8d8; }
+.wn-boot .wn-body h4 { font-size: 15px; }
+.wn-boot .wn-opts .choice { font-family: var(--mono); background: #0c0c0c; border-color: #3a3a3a; color: #e8e8e8; font-size: 14px; }
+.wn-boot .wn-opts .choice:hover:not(:disabled) { background: #1d3a6b; border-color: #4b7bd1; }
+/* Rufus: светлое окошко */
+.wn-rufus { background: #1b1d22; border-color: #3b3f48; }
+.wn-rufus .wn-bar { background: #2a2e36; }
+.wn-rufus .wn-opts .choice { background: #23262d; border-color: #3b3f48; }
+/* Экран «Где вы хотите установить Windows?» */
+.wn-plist { display: grid; border: 1px solid #2c4a6e; border-radius: 4px; overflow: hidden; margin: 8px 0; }
+.wn-prow { font: inherit; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px; align-items: center; padding: 8px 10px; text-align: left; background: #0f1a2b; color: #eaf2ff; border: 0; border-top: 1px solid #1d3352; font-size: 14px; cursor: pointer; }
+.wn-plist .wn-prow:first-child { border-top: 0; }
+.wn-prow.wn-phead { background: #13233a; color: #93a9c8; font-size: 12px; cursor: default; }
+.wn-prow.sel { background: #1d4170; outline: 1px solid #4b8de0; }
+.wn-prow.un { color: #b9c8de; }
+.wn-prow i { font-style: normal; color: #93a9c8; font-size: 12px; }
+.wn-plist.static .wn-prow { cursor: default; }
+.wn-pname { display: flex; gap: 6px; align-items: center; min-width: 0; overflow-wrap: anywhere; }
+.wn-hdd { flex: none; width: 14px; height: 10px; border: 1px solid #93a9c8; border-radius: 2px; background: linear-gradient(90deg, transparent 70%, #5cf29a 70% 80%, transparent 80%); }
+.wn-dnames { margin: 6px 0; }
+.wn-tools { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0; }
+.wn-tools .linkbtn { color: #8fc1ff; }
+.wn-tools .linkbtn:disabled { color: #4f6380; text-decoration: none; cursor: default; }
+.wn-tools.static span { color: #8fc1ff; font-size: 14px; }
+/* Диспетчер устройств */
+.wn-dmwrap { display: grid; gap: 10px; }
+.wn-net { padding: 5px 10px; font-size: 13px; color: #ffb4b4; background: #2a1515; border-bottom: 1px solid #3a4a42; }
+.wn-net.on { color: var(--led); background: #10241a; }
+.wn-tree { padding: 6px 10px 2px; font-size: 14px; }
+.wn-pc { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
+.wn-cat { margin: 0 0 6px 10px; }
+.wn-cname { margin: 0 0 2px; color: #cfe0d6; font-size: 13px; }
+.wn-dev { font: inherit; display: flex; gap: 8px; align-items: center; width: calc(100% - 14px); margin: 2px 0 2px 14px; padding: 6px 8px; min-height: 36px; text-align: left; background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 4px; cursor: pointer; font-size: 14px; }
+.wn-dev:hover { border-color: #33443b; }
+.wn-dev.sel { background: #1d3a2c; border-color: var(--led-dim); }
+.wn-dev span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.wn-warn, .wn-off, .wn-basic, .wn-okic { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; font: 700 12px var(--mono); }
+.wn-warn { color: #1a1200; background: #f5c542; clip-path: polygon(50% 0, 100% 100%, 0 100%); padding-top: 4px; }
+.wn-off { color: #fff; background: #55606a; border-radius: 50%; }
+.wn-basic { color: #1a1200; background: #9bb0a4; border-radius: 3px; }
+.wn-okic { border: 2px solid var(--led-dim); border-radius: 3px; width: 14px; height: 12px; }
+.wn-status { margin: 0; padding: 4px 10px 8px; }
+.wn-ven summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+.wn-ven p { margin: 6px 0 0; }
+/* Картинки в теории */
+.wn-shot { margin: 12px 0; }
+.wn-shot > p { margin: 8px 12px; }
+.wn-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 10px 12px; font-size: 14px; }
+.wn-dl dt { color: #93a9c8; }
+.wn-dl dd { margin: 0; overflow-wrap: anywhere; }
+.wn-mark { color: var(--copper); font-weight: 600; }
+.wn-start { text-align: right; }
+.wn-bootshot { background: #050605; border-color: #333; padding: 8px 4px; }
+.wn-bootshot p { margin: 2px 8px; color: #d8d8d8; font-size: 14px; }
+.wn-bootshot p.sel { background: #1d3a6b; }
+.wn-bootshot p b { color: var(--copper); }
+.wn-vens { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin: 10px 0; }
+.wn-vens div { display: flex; flex-direction: column; padding: 8px 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.wn-vens b { color: var(--copper); }
+.wn-vens span { color: var(--muted); font-size: 14px; }
+@media (max-width: 560px) {
+  .wn-body { padding: 12px; }
+  .wn-prow { grid-template-columns: minmax(0, 1fr) auto; font-size: 13px; }
+  .wn-prow > span:nth-child(3) { grid-column: 1 / -1; color: #93a9c8; font-size: 12px; }
+  .wn-prow.wn-phead > span:nth-child(3) { display: none; }
+  .wn-dl { grid-template-columns: 1fr; gap: 2px; }
+  .wn-dl dd { margin-bottom: 6px; }
+  .wn-cat { margin-left: 0; }
+  .wn-dev { margin-left: 4px; width: calc(100% - 4px); }
+}

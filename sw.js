@@ -1,6 +1,6 @@
 // Офлайн-режим: сохраняем весь сайт на устройство при первом заходе.
 // При добавлении новых страниц допишите их в FILES и поднимите VERSION.
-const VERSION = "v13";
+const VERSION = "v14";
 const CACHE = "pamyatvil-" + VERSION;
 
 const FILES = [
@@ -34,7 +34,10 @@ const FILES = [
   "./assets/js/content/story06.js",
   "./assets/js/content/lesson07.js",
   "./assets/js/content/story07.js",
+  "./assets/js/content/lesson08.js",
+  "./assets/js/content/story08.js",
   "./assets/js/games/arena-disk.js",
+  "./assets/js/games/arena-win.js",
   "./assets/js/diskcalc.js",
   "./assets/js/games/arena-bios.js",
   "./assets/js/glossary.js",
@@ -81,6 +84,7 @@ const FILES = [
   "./lessons/05.html",
   "./lessons/06.html",
   "./lessons/07.html",
+  "./lessons/08.html",
   "./glossary.html",
   "./teacher/02.html",
   "./teacher/03.html",
@@ -88,6 +92,7 @@ const FILES = [
   "./teacher/05.html",
   "./teacher/06.html",
   "./teacher/07.html",
+  "./teacher/08.html",
   "./teacher/home.html",
   "./teacher/index.html",
   "./tools/password.html",
