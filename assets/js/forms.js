@@ -9,4 +9,6 @@ window.FORMS = {
   'exam-m1': 'https://docs.google.com/forms/d/e/1FAIpQLSdnBRZ6-JQdpa8CtfHlkM5CksyScdK6El9M45OtmbTZjQCixw/viewform',
   'hw-06': 'https://docs.google.com/forms/d/e/1FAIpQLScmK7iqhYxH7_-p8yY4okvMr0__DMtP0t5h5ZbHQj922bbJQQ/viewform',
   'hw-07': 'https://docs.google.com/forms/d/e/1FAIpQLScX3vcXs1mm0_WxL4ggUZGxI9rAkd8MNAiIcRnN6hso-89Qvw/viewform',
+  'hw-08': 'https://docs.google.com/forms/d/e/1FAIpQLSdueuYlTUcqcak8zhk6GqwTFu_FARQo3N44bKO2RW_jHwf0RQ/viewform',
+  'exam-m2': 'https://docs.google.com/forms/d/e/1FAIpQLSeiwro4SuyX8Z0QUcEG0tWoAzj6xMEcwPMvy6W_GP8R-WApqg/viewform',
 };
