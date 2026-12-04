@@ -29,4 +29,10 @@ window.LEADERBOARD_GAMES = {
     { id: "l08-drivers", title: "Драйверы" },
     { id: "l08-boss", title: "Босс" },
   ],
+  l09: [
+    { id: "l09-layers", title: "Слои ОС" },
+    { id: "l09-sched", title: "Планировщик" },
+    { id: "l09-tasks", title: "Диспетчер задач" },
+    { id: "l09-boss", title: "Босс" },
+  ],
 };

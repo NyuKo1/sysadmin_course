@@ -17,7 +17,7 @@ window.COURSE = [
     { n: 8, title: "Установка Windows 10 LTSC и драйверы", file: "lessons/08.html", pass: "15447753", buildPass: "bb89a2c3", season: 2 },
   ]},
   { month: 3, title: "Как работают программы", district: "Драйверная улица", lessons: [
-    { n: 9, title: "Что такое ОС" },
+    { n: 9, title: "Что такое ОС", file: "lessons/09.html", pass: "96e8d210", buildPass: "7a1bf78c", season: 3 },
     { n: 10, title: "Файлы, пути, командная строка" },
     { n: 11, title: "Windows, Linux, macOS, Android" },
     { n: 12, title: "Как устроены приложения и игры" },

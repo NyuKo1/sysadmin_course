@@ -48,6 +48,14 @@
 //           { from: "students", hide: true } убрать всех учеников со сцены.
 //   Ученики попадают в cast сами: имя = ник, цвет = color, спрайт = sprite.
 //
+// Сезон 3 (урок 9 и дальше, всё необязательно):
+//   bg:    kernel (зал ядра ОС: кольца слоёв вокруг ядра; варианты alarm, frozen),
+//          desktop (внутри рабочего стола; hang: окно «Не отвечает», taskmgr: Диспетчер задач),
+//          cpu (карусель планировщика внутри процессора; rush: перегрузка)
+//   mood:  frozen (иней по краям), core (голубое сияние ядра)
+//   fx:    shock:<герой|x> (ударная волна), freeze (кадр замерзает), scan (луч сканера сверху вниз),
+//          bolt:<герой|x> (молния), warp (полёт сквозь линии скорости), sparks:<герой|x> (искры)
+//
 // Сцена живёт в логических пикселях: ширина всегда 320, видимая высота 180 (1u = ширина / 320).
 // Фон, герои и тени масштабируются вместе. Пузыри реплик живут в настоящих пикселях,
 // чтобы текст оставался читаемым, а их место считается по положению говорящего.
@@ -78,7 +86,7 @@
     glitch: { from: 5, to: 8, eyes: "ry", fur: "v" },
   };
   // Линия земли (логические пиксели от верха кадра 0..180) для каждого фона.
-  const GROUND = { street: 168, tower: 164, servers: 166, ram: 168, warehouse: 166, monitor: 172, boot: 172, lab: 168 };
+  const GROUND = { street: 168, tower: 164, servers: 166, ram: 168, warehouse: 166, monitor: 172, boot: 172, lab: 168, kernel: 166, desktop: 166, cpu: 166 };
 
   function store(k, v) {
     try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
@@ -267,6 +275,13 @@
     LIB.poof = () => { hiss(0.25, "bandpass", 2400, 400, 0.2, 0, true); tone(700, 0.18, "square", 0.05, 120, 0.02, 2500); };
     LIB.rumble = () => { tone(55, 1.1, "sawtooth", 0.16, 40, 0, 300); hiss(1, "lowpass", 400, 90, 0.25); };
     LIB.charge = LIB.whoosh;
+    // Сезон 3: ударная волна, заморозка, сканер, молния, полёт, искры
+    LIB.shock = () => { tone(70, 0.6, "sine", 0.4, 30); hiss(0.6, "lowpass", 2400, 100, 0.25); tone(400, 0.4, "sawtooth", 0.05, 60, 0.05, 1200); };
+    LIB.freeze = () => { for (let i = 0; i < 8; i++) tone(2600 - i * 220, 0.16, "sine", 0.045, 0, i * 0.07); hiss(0.9, "highpass", 6000, 3000, 0.05); };
+    LIB.scan = () => { tone(300, 0.9, "sine", 0.06, 1800); tone(303, 0.9, "sine", 0.05, 1810); };
+    LIB.bolt = () => { hiss(0.12, "highpass", 3000, 0, 0.35, 0, true); tone(1200, 0.12, "sawtooth", 0.1, 90, 0.02); tone(60, 0.5, "sine", 0.35, 30, 0.08); };
+    LIB.warp = () => { hiss(0.9, "bandpass", 200, 5000, 0.18); tone(120, 0.9, "sawtooth", 0.05, 900, 0, 1500); };
+    LIB.sparks = () => { for (let i = 0; i < 9; i++) hiss(0.025, "highpass", 5000, 0, 0.12, i * 0.045 + Math.random() * 0.03, true); };
     // Голос при печати: одна «буковка» звука на пару символов.
     const VOICE = {
       bit: () => tone(500 + Math.random() * 60, 0.035, "square", 0.035, 0, 0, 2600),
@@ -282,6 +297,11 @@
       klava: () => tone(1150 + Math.random() * 150, 0.02, "square", 0.025, 0, 0, 3500),
       boss: () => { tone(90 + Math.random() * 60, 0.06, "sawtooth", 0.05, 0, 0, 700); if (Math.random() < 0.35) hiss(0.04, "bandpass", 900, 0, 0.07, 0, true); },
       kid: () => tone(600 + Math.random() * 300, 0.035, "triangle", 0.04),
+      // Сезон 3: Кернел (ровный металлический), Квант (тик-так), Висяк (тягучий, сползает вниз), Зомби (бурчание)
+      kernel: () => { tone(150 + Math.random() * 10, 0.06, "square", 0.04, 0, 0, 900); tone(300, 0.04, "sine", 0.02); },
+      kvant: (() => { let t = 0; return () => { t ^= 1; tone(t ? 1900 : 1500, 0.025, "square", 0.025, 0, 0, 4000); }; })(),
+      visyak: () => tone(260 + Math.random() * 40, 0.12, "sine", 0.05, 120, 0, 1200),
+      zombie: () => tone(110 + Math.random() * 40, 0.08, "sawtooth", 0.04, 80, 0, 600),
     };
     return {
       unlock,
@@ -780,6 +800,101 @@
     },
   };
 
+
+  // ---------- Сезон 3: фоны урока 9 «Что такое ОС» ----------
+  Object.assign(BG, {
+    // Зал ядра: кольца слоёв ОС вращаются вокруг светящегося ядра. Варианты: alarm (ядро в опасности), frozen (всё зависло)
+    kernel(v) {
+      const rand = rng(91), alarm = v === "alarm", frozen = v === "frozen", gy = 166;
+      const core = alarm ? "#ff5a5a" : frozen ? "#bfe9ff" : "#5ff3ff";
+      let s = R(0, TOP, W, H - TOP, alarm ? "#14060a" : frozen ? "#0b1622" : "#050b18");
+      s += R(0, TOP, W, H - TOP, pat("glow", alarm ? "#5a1020" : frozen ? "#2a5a7a" : "#103a5a"));
+      for (let i = 0; i < 70; i++) s += R(fl(rand() * W), fl(TOP + rand() * (gy - TOP)), 1, 1, frozen ? "#cfefff" : "#5a7ab0", rand() < 0.3 ? anim(rand, "st-blink-slow", 1.5, 3) : "");
+      // колонны данных по бокам
+      for (const x of [14, 40, 268, 294]) {
+        s += R(x, 20, 12, gy - 20, "#0d1730") + R(x + 1, 20, 1, gy - 20, "#24365e");
+        for (let y = 28; y < gy - 6; y += 9) s += R(x + 3, y, 6, 3, rand() < 0.5 ? core : "#1c2a4a", rand() < 0.5 ? anim(rand, "st-blink", 0.8, 2) : "");
+      }
+      const cx = 160, cy = 74;
+      const ringsCol = alarm ? ["#7a2030", "#a02838", "#d03848", "#ff6070"] : frozen ? ["#3a5a70", "#5a7a90", "#8ab0c8", "#cfefff"] : ["#1e4a8a", "#2a6ab0", "#38a0d8", "#5ff3ff"];
+      const names = ["ПРИЛОЖЕНИЯ", "СЛУЖБЫ", "ДРАЙВЕРЫ", "ЯДРО"];
+      const spin = frozen ? "" : "st-orbit";
+      [64, 50, 36, 22].forEach((r, i) => {
+        s += `<g class="${spin}${i % 2 ? " st-orbit-rev" : ""}" style="animation-duration:${18 + i * 6}s">`;
+        s += C(cx, cy, r, "none", `stroke="${ringsCol[i]}" stroke-width="3" stroke-dasharray="${6 + i * 2} 4"`);
+        for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + i; s += R(fl(cx + Math.cos(a) * r) - 1, fl(cy + Math.sin(a) * r) - 1, 3, 3, ringsCol[3]); }
+        s += "</g>";
+        s += T(cx - names[i].length * 2.1, cy - r - 3, names[i], 6, ringsCol[i === 3 ? 3 : 2], 'font-weight="700"');
+      });
+      s += C(cx, cy, 16, core, 'class="st-pulse"') + C(cx, cy, 11, "#ffffff", 'opacity=".75"') + C(cx, cy, 6, core);
+      if (frozen) for (let x = 0; x < W; x += 9) s += P(`${x},${TOP + 136} ${x + 6},${TOP + 136} ${x + 3},${TOP + 146 + fl(rand() * 14)}`, "#cfefff", 'opacity=".7"');
+      // платформа
+      s += R(0, gy, W, H - gy, "#0a1020") + R(0, gy, W, 2, ringsCol[2]);
+      for (let x = 4; x < W; x += 20) s += P(`${x},${gy + 3} ${x + 16},${gy + 3} ${x + 12},${gy + 12} ${x - 4},${gy + 12}`, "#121c34");
+      s += R(110, gy + 2, 100, 3, core, 'class="st-blink-slow"');
+      return s;
+    },
+
+    // Внутри рабочего стола. Варианты: hang (окно «Не отвечает», курсор-крутилка), taskmgr (открыт Диспетчер задач)
+    desktop(v) {
+      const rand = rng(17), hang = v === "hang", tm = v === "taskmgr", gy = 166;
+      let s = "";
+      const sk = ["#0f2f5a", "#143a6c", "#1a467e", "#215390", "#2a60a0", "#3570b0", "#4280bd", "#5090c8"];
+      for (let i = 0; i < sk.length; i++) s += R(0, TOP + i * ((gy - TOP) / sk.length), W, (gy - TOP) / sk.length + 1, sk[i]);
+      // «обои»: холмы
+      s += `<path d="M0 120 Q60 90 120 118 T240 108 T320 112 V${gy} H0Z" fill="#1d6f6a"/><path d="M0 138 Q80 112 170 140 T320 132 V${gy} H0Z" fill="#17564f"/>`;
+      // иконки на столе
+      ["Корзина", "Этот ПК", "Игры"].forEach((t, i) => { s += R(8, 10 + i * 30, 14, 12, ["#c9d1d9", "#5ac8fa", "#ffcc4d"][i]) + T(4, 32 + i * 30, t, 5, "#ffffff"); });
+      // окно
+      const win = (x, y, w, h, title, body, bad) => {
+        let o = R(x + 2, y + 2, w, h, "#000000", 'opacity=".35"') + R(x, y, w, h, bad ? "#e6edf3" : "#f3f6f9") + R(x, y, w, 9, bad ? "#9fb3c8" : "#2b6cb0");
+        o += T(x + 3, y + 7, title, 6, "#ffffff") + R(x + w - 8, y + 2, 6, 5, "#e5484d");
+        return o + body;
+      };
+      if (tm) {
+        let b = "";
+        [["Игра.exe", 64, "#ff5a5a"], ["Браузер", 22, "#ffb020"], ["Музыка", 6, "#5cf29a"], ["Антивирус", 4, "#5cf29a"], ["Система", 2, "#5cf29a"]].forEach(([n, pc, c], i) => {
+          b += T(96, 52 + i * 13, n, 6, "#1f2933") + R(156, 46 + i * 13, 70, 7, "#e3e8ee") + R(156, 46 + i * 13, fl(pc * 0.7) + 2, 7, c, i === 0 ? 'class="st-blink-slow"' : "") + T(230, 52 + i * 13, pc + "%", 6, "#1f2933");
+        });
+        s += win(88, 30, 168, 90, "Диспетчер задач", T(96, 41, "Процессы      ЦП", 6, "#52606d") + b);
+      } else {
+        s += win(70, 22, 120, 72, "Блокнот", T(76, 42, "Список дел:", 6, "#1f2933") + T(76, 52, "1. Урок 9", 6, "#1f2933") + T(76, 62, "2. ДЗ", 6, "#1f2933"));
+        s += win(170, 46, 120, 78, hang ? "Игра (Не отвечает)" : "Игра", hang
+          ? R(172, 56, 116, 66, "#ffffff", 'opacity=".55"') + `<g class="st-spin st-slow">` + C(230, 88, 9, "none", 'stroke="#2b6cb0" stroke-width="3" stroke-dasharray="10 5"') + "</g>"
+          : R(172, 56, 116, 66, "#1b2a44") + R(200, 90, 12, 12, "#ff8a5c", 'class="st-blink-slow"') + R(240, 80, 8, 8, "#5cf29a"), hang);
+      }
+      // панель задач
+      s += R(0, gy, W, H - gy, "#101820") + R(0, gy, W, 1, "#2d3a48");
+      s += R(4, gy + 3, 9, 8, "#3a8ee6") + R(5, gy + 4, 3, 3, "#ffffff") + R(9, gy + 4, 3, 3, "#ffffff") + R(5, gy + 8, 3, 2, "#ffffff") + R(9, gy + 8, 3, 2, "#ffffff");
+      ["#ffcc4d", "#5ac8fa", "#ff5a5a", "#9b7bff"].forEach((c, i) => { s += R(22 + i * 14, gy + 3, 9, 8, c) + R(22 + i * 14, gy + 12, 9, 1, i === 2 ? "#ffffff" : "#2d3a48"); });
+      s += T(286, gy + 10, "15:42", 7, "#ffffff");
+      return s;
+    },
+
+    // Карусель планировщика внутри процессора: дорожка с квантами времени. Вариант rush: перегрузка
+    cpu(v) {
+      const rand = rng(23), rush = v === "rush", gy = 166;
+      let s = R(0, TOP, W, H - TOP, rush ? "#1a0808" : "#07120e") + R(0, TOP, W, H - TOP, pat("glow", rush ? "#6a1a10" : "#0f4a34"));
+      // дорожки кремния
+      s += traces(rand, 6, gy - 4, rush ? "#5a2018" : "#164a36", rush ? "#ff8a5c" : "#5cf29a");
+      const cx = 160, cy = 78, cols = ["#ff8a5c", "#6cc7ff", "#ffe066", "#c58bff", "#5cf29a", "#ff8fd8", "#ffb020", "#9be7ff"];
+      s += C(cx, cy, 58, "#0b1a14") + C(cx, cy, 58, "none", 'stroke="#2f7a5a" stroke-width="2"');
+      s += `<g class="st-orbit" style="animation-duration:${rush ? 3 : 9}s">`;
+      for (let k = 0; k < 8; k++) {
+        const a0 = (k / 8) * Math.PI * 2, a1 = ((k + 1) / 8) * Math.PI * 2 - 0.08;
+        const pt = (a, r) => `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`;
+        s += `<path d="M${pt(a0, 30)} L${pt(a0, 54)} A54 54 0 0 1 ${pt(a1, 54)} L${pt(a1, 30)} A30 30 0 0 0 ${pt(a0, 30)}Z" fill="${cols[k]}"/>`;
+      }
+      s += "</g>";
+      s += C(cx, cy, 26, "#06100c") + T(cx - 13, cy + 3, rush ? "100%" : "10 мс", 8, rush ? "#ff6b6b" : "#5cf29a", rush ? 'class="st-blink"' : "");
+      s += P(`${cx - 5},${cy - 62} ${cx + 5},${cy - 62} ${cx},${cy - 52}`, "#ffffff");
+      // пол
+      s += R(0, gy, W, H - gy, "#0a1410") + R(0, gy, W, 1, rush ? "#ff6b6b" : "#5cf29a");
+      for (let x = 0; x < W; x += 16) s += R(x, gy + 4, 8, 2, rush ? "#5a2018" : "#164a36");
+      return s;
+    },
+  });
+
   // Приглушаем фон: ниже насыщенность и яркость, яркие огоньки темнеют меньше.
   const shadeCache = {};
   function shade(col) {
@@ -1237,6 +1352,65 @@
           p.style.setProperty("--dx", (Math.random() * 30 - 15).toFixed(0) + "px");
           return p;
         }, 18, 4600);
+      }
+
+      // ---------- Сезон 3 ----------
+      else if (name === "shock") {
+        const x = xOf(target), a = st.actors[target], v = views[target];
+        const u = (stage.clientWidth || W) / W;
+        const midY = ((a && v ? H - ground() + (Number(a.y) || 0) + v.hu * 0.45 : 70) * u).toFixed(1);
+        restart(stage, "fx-shake", 600);
+        particles((i) => {
+          const p = document.createElement("span");
+          p.className = "st-p st-shockring";
+          p.style.left = x + "%";
+          p.style.bottom = midY + "px";
+          p.style.animationDelay = (i * 0.14).toFixed(2) + "s";
+          return p;
+        }, 3, 1600);
+      }
+      else if (name === "freeze") {
+        particles(() => { const p = document.createElement("span"); p.className = "st-p st-frost"; return p; }, 1, 3400);
+        particles(() => {
+          const p = document.createElement("span");
+          p.className = "st-p st-flake";
+          p.textContent = "❄";
+          p.style.left = Math.random() * 96 + "%";
+          p.style.animationDuration = (2 + Math.random() * 1.5).toFixed(2) + "s";
+          p.style.animationDelay = (Math.random() * 1).toFixed(2) + "s";
+          return p;
+        }, 16, 4200);
+      }
+      else if (name === "scan") particles(() => { const p = document.createElement("span"); p.className = "st-p st-scanbeam"; return p; }, 1, 1500);
+      else if (name === "warp") particles(() => { const p = document.createElement("span"); p.className = "st-p st-warp"; return p; }, 1, 1400);
+      else if (name === "bolt") {
+        const x = xOf(target);
+        restart(flashEl, "on", 900);
+        particles(() => {
+          const p = document.createElement("span");
+          p.className = "st-p st-bolt";
+          p.style.left = x + "%";
+          let d = "M10 0", yy = 0, xx = 10;
+          while (yy < 100) { yy += 8 + Math.random() * 10; xx = 10 + (Math.random() * 12 - 6); d += ` L${xx.toFixed(1)} ${Math.min(100, yy).toFixed(1)}`; }
+          p.innerHTML = `<svg viewBox="0 0 20 100" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#fff6a8" stroke-width="2.4"/><path d="${d}" fill="none" stroke="#ffffff" stroke-width="0.9"/></svg>`;
+          return p;
+        }, 1, 700);
+      }
+      else if (name === "sparks") {
+        const x = xOf(target), a = st.actors[target], v = views[target];
+        const u = (stage.clientWidth || W) / W;
+        const midY = ((a && v ? H - ground() + (Number(a.y) || 0) + v.hu * 0.6 : 70) * u).toFixed(1);
+        particles(() => {
+          const p = document.createElement("span");
+          p.className = "st-p st-spark";
+          p.style.left = x + "%";
+          p.style.bottom = midY + "px";
+          const ang = Math.random() * Math.PI * 2, d = 4 + Math.random() * 10;
+          p.style.setProperty("--dx", (Math.cos(ang) * d).toFixed(1) + "cqw");
+          p.style.setProperty("--dy", (Math.sin(ang) * d).toFixed(1) + "cqw");
+          p.style.animationDelay = (Math.random() * 0.25).toFixed(2) + "s";
+          return p;
+        }, 26, 1200);
       }
     }
 
