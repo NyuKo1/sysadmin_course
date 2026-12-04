@@ -398,6 +398,20 @@
         draw();
       }
       function val(p, k) { return p.alive ? p[k] * (p.jit ? p.jit[k] || 1 : 1) : 0; }
+      function heatv(p, k) { const mx = k === "cpu" ? 100 : k === "mem" ? (task.ram || 8192) : k === "disk" ? 150 : 100; return Math.min(1, val(p, k) / mx).toFixed(2); }
+      const show = (p, k) => (k === "mem" ? String(Math.round(val(p, k))) : fmt1(val(p, k)));
+      // живые цифры: меняем только текст в ячейках, строки не пересоздаём и не переставляем,
+      // иначе нажатие, попавшее на момент перерисовки, теряется
+      function cells() {
+        meters();
+        if (tab !== "proc") return;
+        const body = root.querySelector("[data-body]");
+        procs.forEach((p) => {
+          const tr = body.querySelector(`tr[data-p="${CSS.escape(p.name)}"]`);
+          if (!tr) return;
+          tr.querySelectorAll("td.mono").forEach((td, j) => { const k = COLS[j][0]; td.textContent = show(p, k); td.style.setProperty("--h", heatv(p, k)); });
+        });
+      }
       function totals() {
         const sum = (k) => procs.reduce((a, p) => a + val(p, k), 0);
         return { cpu: Math.min(100, sum("cpu")), mem: Math.min(100, (sum("mem") / (task.ram || 8192)) * 100), disk: Math.min(100, sum("disk") / 1.5), net: Math.min(100, sum("net")) };
@@ -418,7 +432,7 @@
           if (sort) list = list.slice().sort((a, b) => val(b, sort) - val(a, sort));
           body.innerHTML = `<table class="os-tm-t"><thead><tr><th>Имя</th>${COLS.map(([k, n, u]) => `<th><button type="button" data-sort="${k}" class="${sort === k ? "on" : ""}">${n}${sort === k ? " ▼" : ""}<small>${u.trim()}</small></button></th>`).join("")}</tr></thead><tbody>
             ${list.map((p) => {
-              const heat = (k) => { const v = val(p, k), mx = k === "cpu" ? 100 : k === "mem" ? (task.ram || 8192) : k === "disk" ? 150 : 100; const h = Math.min(1, v / mx); return `style="--h:${h.toFixed(2)}"`; };
+              const heat = (k) => `style="--h:${heatv(p, k)}"`;
               return `<tr data-p="${esc(p.name)}" class="${sel === p.name ? "sel" : ""}${p.sys ? " sys" : ""}"><td><span class="os-pi">${p.icon || "▫"}</span>${esc(p.name)}</td>
                 <td class="mono" ${heat("cpu")}>${fmt1(val(p, "cpu"))}</td><td class="mono" ${heat("mem")}>${Math.round(val(p, "mem"))}</td>
                 <td class="mono" ${heat("disk")}>${fmt1(val(p, "disk"))}</td><td class="mono" ${heat("net")}>${fmt1(val(p, "net"))}</td></tr>`;
@@ -450,13 +464,15 @@
         busy = true;
         const w = root.querySelector(".os-tm-win");
         burst(box, w, "#5cf29a", 20);
-        const g = api.hit(30 + 10 * api.index, text || task.done || "Готово.");
+        const g = api.hit(30 + 10 * api.index, api.pace ? "" : text || task.done || "Готово.");
         floatText(box, root.querySelector("[data-meters]"), "+" + g);
         // нагрузка падает
         procs.forEach((p) => { if (p.alive) { p.cpu = Math.min(p.cpu, 3 + Math.random() * 4); p.disk = Math.min(p.disk, 1); } });
         meters();
         root.querySelector("[data-step]").textContent = "✓ решено";
-        T.after(2000, () => { ti++; load(); });
+        const go = () => { if (!dead) { ti++; load(); } };
+        // в битве пояснение показывает диалог, и ученик сам жмёт «Дальше»
+        if (api.pace) api.pace(text || task.done || "Готово.", go); else T.after(2000, go);
       }
       function act(what) {
         if (busy) return;
@@ -513,13 +529,7 @@
       T.every(900, () => {
         if (dead || !task) return;
         procs.forEach((p) => { p.jit = { cpu: 0.8 + Math.random() * 0.4, mem: 0.98 + Math.random() * 0.04, disk: 0.7 + Math.random() * 0.6, net: 0.7 + Math.random() * 0.6 }; if (p.grow && p.alive) p.mem += p.grow; });
-        if (tab === "proc") {
-          // перерисовываем только цифры, чтобы не сбивать нажатия
-          const body = root.querySelector("[data-body]");
-          const scroll = body.scrollTop;
-          draw();
-          body.scrollTop = scroll;
-        } else meters();
+        cells();
       });
       load();
       return { destroy() { dead = true; T.clear(); } };

@@ -137,6 +137,8 @@
       get on() { return isOn(); },
       set(v) { store(KEY, v ? "1" : "0"); if (v) unlock(); },
       play(name, arg) { try { unlock(); if (LIB[name]) LIB[name](arg); } catch (e) { /* звук не обязателен */ } },
+      // для движков со своими звуками: tone(частота, длительность, тип, громкость, до частоты, задержка)
+      tone(f, dur, type, vol, to, delay) { try { unlock(); tone(f, dur, type, vol, to, delay); } catch (e) { /* звук не обязателен */ } },
     };
   })());
 
@@ -499,6 +501,8 @@
         modal: (html, o) => A.modal(html, o),
         get alive() { return live(); },
         get timeLeft() { return s.left; },
+        get lives() { return s.lives; },
+        get maxLives() { return s.max; },
         hit(pts, text) {
           if (!live()) return 0;
           s.streak++;

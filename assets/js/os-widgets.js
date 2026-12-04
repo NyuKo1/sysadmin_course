@@ -43,15 +43,20 @@
         </div>
         <div class="osw-side">
           <div class="osw-note" aria-label="Блокнот"><div class="osw-note-bar">Блокнот</div><div class="osw-note-txt" data-txt><span class="osw-caret"></span></div></div>
-          <p class="osw-log" data-log aria-live="polite">Нажми на слой, чтобы узнать, что он делает. Или нажми букву ниже и смотри, как нажатие идёт через все слои.</p>
+          <p class="osw-log" data-log aria-live="polite">Нажми на слой, чтобы узнать, что он делает. Или нажми букву ниже: нажатие пойдёт через все слои, а ты будешь листать путь кнопкой «Дальше».</p>
+          <div class="osw-stepbar" data-bar hidden>
+            <button type="button" class="btn ghost" data-sback>◀ Назад</button>
+            <span class="mono" data-sn></span>
+            <button type="button" class="btn" data-snext>Дальше ▶</button>
+          </div>
           <div class="osw-keys">${["П", "Р", "И", "В", "Е", "Т"].map((k) => `<button type="button" class="osw-key" data-key="${k}">${k}</button>`).join("")}</div>
-          <p class="muted small osw-tip">На компьютере можно нажать на схему и печатать прямо с клавиатуры.</p>
+          <p class="muted small osw-tip">На компьютере можно нажать на схему и печатать прямо с клавиатуры. Enter или → листает шаги.</p>
         </div>
       </div>`;
     box.tabIndex = 0;
     const token = $(box, "[data-token]"), log = $(box, "[data-log]"), txt = $(box, "[data-txt]");
-    const layersEl = $(box, ".osw-layers");
-    let queue = [], running = false;
+    const layersEl = $(box, ".osw-layers"), bar = $(box, "[data-bar]");
+    let cur = null; // { ch, i }: какая буква идёт и на каком она шаге
     box.addEventListener("click", (e) => {
       const l = e.target.closest(".osw-layer");
       if (l) {
@@ -61,15 +66,28 @@
         snd("pick");
         return;
       }
+      if (e.target.closest("[data-snext]")) { step(1); return; }
+      if (e.target.closest("[data-sback]")) { step(-1); return; }
       const k = e.target.closest("[data-key]");
       if (k) press(k.dataset.key);
     });
     box.addEventListener("keydown", (e) => {
+      if (cur && (e.key === "Enter" || e.key === "ArrowRight")) { e.preventDefault(); step(1); return; }
+      if (cur && e.key === "ArrowLeft") { e.preventDefault(); step(-1); return; }
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && /\S/.test(e.key)) { e.preventDefault(); press(e.key); }
     });
     function press(ch) {
-      queue.push(ch);
-      if (!running) run();
+      if (cur) {
+        log.innerHTML = `<b>Сначала доведи «${cur.ch}» до экрана:</b> жми «Дальше». ${log.innerHTML.replace(/^<b>Сначала[^<]*<\/b>[^.]*\. /, "")}`;
+        $(box, "[data-snext]").classList.remove("osw-nudge"); void box.offsetWidth; $(box, "[data-snext]").classList.add("osw-nudge");
+        return;
+      }
+      cur = { ch, i: 0 };
+      token.hidden = false;
+      bar.hidden = false;
+      snd("pick");
+      show();
+      try { $(box, "[data-snext]").focus({ preventScroll: true }); } catch (er) { /* ничего */ }
     }
     function moveTo(id) {
       const el = $(box, `.osw-layer[data-l="${id}"]`);
@@ -78,37 +96,33 @@
       token.style.transform = `translate(0, ${(b.top - lb.top + b.height / 2 - 9).toFixed(0)}px)`;
       token.style.setProperty("--c", el.style.getPropertyValue("--c"));
     }
-    function run() {
-      const ch = queue.shift();
-      if (ch == null) { running = false; box.querySelectorAll(".osw-layer").forEach((x) => x.classList.remove("lit")); token.hidden = true; return; }
-      running = true;
-      token.hidden = false;
-      // если клавиш в очереди много, бежим быстрее
-      const fast = queue.length > 0 || reduced();
-      const ms = fast ? 220 : 900;
-      let i = 0;
-      const step = () => {
-        if (!box.isConnected) return;
-        if (i >= PATH.length) {
-          const span = document.createElement("span");
-          span.className = "osw-ch";
-          span.textContent = ch;
-          $(txt, ".osw-caret").before(span);
-          if (txt.textContent.length > 40) txt.querySelector(".osw-ch")?.remove();
-          sparks(box, $(box, ".osw-note"), "#ffe066", 10);
-          snd("hit");
-          log.innerHTML = `<b>Готово.</b> Нажатие прошло путь вверх до Блокнота и вниз до экрана меньше чем за 1/100 секунды. Ты видишь букву «${ch}».`;
-          setTimeout(run, fast ? 80 : 600);
-          return;
-        }
-        const [id, t] = PATH[i];
-        moveTo(id);
-        log.innerHTML = `<b>${i + 1}/${PATH.length}.</b> ${t}`;
-        snd("tick");
-        i++;
-        setTimeout(step, ms);
-      };
-      step();
+    function show() {
+      const [id, t] = PATH[cur.i];
+      moveTo(id);
+      log.innerHTML = `<b>Буква «${cur.ch}», шаг ${cur.i + 1} из ${PATH.length}.</b> ${t}`;
+      $(box, "[data-sn]").textContent = `${cur.i + 1} / ${PATH.length}`;
+      $(box, "[data-sback]").disabled = cur.i === 0;
+      $(box, "[data-snext]").textContent = cur.i + 1 >= PATH.length ? "Показать букву ▶" : "Дальше ▶";
+      snd("tick");
+    }
+    function step(d) {
+      if (!cur) return;
+      const n = cur.i + d;
+      if (n < 0) return;
+      if (n < PATH.length) { cur.i = n; show(); return; }
+      // буква дошла до экрана
+      const span = document.createElement("span");
+      span.className = "osw-ch";
+      span.textContent = cur.ch;
+      $(txt, ".osw-caret").before(span);
+      if (txt.textContent.length > 40) txt.querySelector(".osw-ch")?.remove();
+      sparks(box, $(box, ".osw-note"), "#ffe066", 10);
+      snd("hit");
+      log.innerHTML = `<b>Готово!</b> Ты прошёл путь буквы «${cur.ch}» по шагам. На настоящем компьютере всё это занимает меньше 1/100 секунды. Нажми ещё букву.`;
+      box.querySelectorAll(".osw-layer").forEach((x) => x.classList.remove("lit"));
+      token.hidden = true;
+      bar.hidden = true;
+      cur = null;
     }
   }
 
@@ -129,6 +143,7 @@
         <div class="osw-seg" role="group" aria-label="Ядер процессора"><span>Ядер:</span>${[1, 2, 4].map((n) => `<button type="button" data-cores="${n}" class="${n === 1 ? "on" : ""}">${n}</button>`).join("")}</div>
         <label class="osw-range">Квант: <b class="mono" data-qv>20 мс</b><input type="range" min="0" max="${QUANTS.length - 1}" value="1" data-q aria-label="Квант времени"></label>
         <button type="button" class="btn ghost" data-play>Пауза</button>
+        <button type="button" class="btn ghost" data-slow aria-pressed="false">🐢 Медленно</button>
       </div>
       <div class="osw-gantt" data-gantt></div>
       <div class="osw-car-see">
@@ -140,7 +155,7 @@
       <p class="muted small" data-verdict></p>`;
     let cores = 1, qi = 1, playing = true, vt = 0, last = 0, raf = 0;
     const WINDOW = 2000; // мс виртуального времени на ширину графика
-    const SPEED = 0.45;  // виртуальные мс на реальную мс
+    let SPEED = 0.45;    // виртуальные мс на реальную мс (в режиме «Медленно» в 10 раз меньше)
     let lanes = [], lastServed = [], served = [], q = [], segs = [];
     function reset() {
       lanes = Array.from({ length: cores }, () => ({ p: -1, left: 0 }));
@@ -206,6 +221,8 @@
     box.addEventListener("click", (e) => {
       const c = e.target.closest("[data-cores]");
       if (c) { cores = Number(c.dataset.cores); box.querySelectorAll("[data-cores]").forEach((x) => x.classList.toggle("on", x === c)); reset(); snd("pick"); return; }
+      const sl = e.target.closest("[data-slow]");
+      if (sl) { const on = sl.getAttribute("aria-pressed") !== "true"; sl.setAttribute("aria-pressed", String(on)); sl.classList.toggle("on", on); SPEED = on ? 0.045 : 0.45; snd("pick"); return; }
       if (e.target.closest("[data-play]")) { playing = !playing; e.target.closest("[data-play]").textContent = playing ? "Пауза" : "Пуск"; }
     });
     $(box, "[data-q]").addEventListener("input", (e) => { qi = Number(e.target.value); $(box, "[data-qv]").textContent = QUANTS[qi] + " мс"; reset(); });
