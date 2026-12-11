@@ -19,6 +19,7 @@
       <a class="logo" href="index.html"><span data-px="bit"></span>Памятьвиль</a>
       <nav>
         <a href="index.html" aria-current="page">Курс</a>
+        <a href="notes.html">Конспекты</a>
         <a href="glossary.html">Словарик</a>
         <a href="#offline">Офлайн</a>
       </nav>
@@ -57,15 +58,17 @@
     </div>
 
     <h2>Кто живёт в Памятьвиле</h2>
-    <ul class="cast">
-      <li><img class="gif" src="assets/gif/bit-cool.gif" alt="" width="96" height="96"><b>Бит</b><span>Кот из семьи Байт. Знает, как всё устроено, и любит рыбу.</span></li>
-      <li><img class="gif" src="assets/gif/nibble-tease.gif" alt="" width="96" height="96"><b>Нибл</b><span>Младшая сестра Бита. Полубайт: всего 4 бита, зато сколько наглости.</span></li>
-      <li><img class="gif" src="assets/gif/mega-story.gif" alt="" width="96" height="96"><b>Дедушка Мега</b><span>Мегабайт. Помнит дискеты и всё время про них рассказывает.</span></li>
-      <li><img class="gif" src="assets/gif/glitch-glitch.gif" alt="" width="96" height="96"><b>Глюк</b><span>Ломает всё, до чего дотянется. Каждый урок мы его чиним.</span></li>
-    </ul>
+    <p class="muted">Нажми на героя, и он что-нибудь скажет. Новые герои появляются с каждым уроком.</p>
+    <div data-cast></div>
+    <noscript><p>Герои: Бит, Нибл, Дедушка Мега, Глюк, Матрёна Плата, Радик, Клава, Кернел, Квант, Висяк, Консоль, Маскировщик, Удалятор.</p></noscript>
 
     <h2>Карта курса</h2>
     <ol class="months" id="course-map"></ol>
+
+    <a class="glossary-card" href="notes.html">
+      <img class="gif" src="assets/gif/bit-eat.gif" alt="" width="64" height="64">
+      <span><b>Конспекты для дома</b>Пропустил урок или хочешь повторить с родителями? Подробный конспект каждого урока с вопросами и ответами. Любой урок можно скачать в PDF.</span>
+    </a>
 
     <a class="glossary-card" href="glossary.html">
       <img class="gif" src="assets/gif/think.gif" alt="" width="64" height="64">
@@ -89,6 +92,10 @@
 
   <script src="assets/js/pixel.js"></script>
   <script src="assets/js/course.js"></script>
+  <script src="assets/js/sprites-hd.js"></script>
+  <script src="assets/js/sprites-s3.js"></script>
+  <script src="assets/js/sprites-s3b.js"></script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/home-fx.js"></script>
 </body>
 </html>

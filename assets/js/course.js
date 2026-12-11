@@ -1,6 +1,7 @@
 // Программа курса. Поле file: страница урока, когда она готова.
 // Поле pass: отпечаток пароля к уроку, secret: тот же пароль, зашифрованный паролем учителя.
 // Оба поля делает tools/password.html, там же можно прочитать пароли по secret.
+// buildPass/buildSecret: то же для пароля практики (ключ шифра «b» + номер урока).
 // TEACHER_PASS открывает все уроки сразу.
 window.TEACHER_PASS = "374a2317";
 window.COURSE = [
@@ -13,12 +14,12 @@ window.COURSE = [
   { month: 2, title: "Сборка, BIOS и система", district: "Процессорск", lessons: [
     { n: 5, title: "Как собирают ПК", file: "lessons/05.html", pass: "75fd66c2", buildPass: "6542e424", season: 2 },
     { n: 6, title: "Что бывает после кнопки: POST, BIOS, UEFI", file: "lessons/06.html", pass: "b6db0a31", buildPass: "3df48411", season: 2 },
-    { n: 7, title: "Диски и разделы", file: "lessons/07.html", pass: "cf0f1ee4", buildPass: "fe43e0ed", season: 2 },
-    { n: 8, title: "Установка Windows 10 LTSC и драйверы", file: "lessons/08.html", pass: "15447753", buildPass: "bb89a2c3", season: 2 },
+    { n: 7, title: "Диски и разделы", file: "lessons/07.html", pass: "cf0f1ee4", secret: "mxQB1w0iAdT0JADnZygB1g==", buildPass: "fe43e0ed", buildSecret: "YGU7tpNROo8HYDu6uGQ=", season: 2 },
+    { n: 8, title: "Установка Windows 10 LTSC и драйверы", file: "lessons/08.html", pass: "15447753", secret: "EUsbI/9/GhhKfBsh2EoaG9yEHCeqtg==", buildPass: "bb89a2c3", buildSecret: "29C4S6njuE3h0rl3T+K4QYbq", season: 2 },
   ]},
   { month: 3, title: "Как работают программы", district: "Драйверная улица", lessons: [
-    { n: 9, title: "Что такое ОС", file: "lessons/09.html", pass: "96e8d210", buildPass: "7a1bf78c", season: 3 },
-    { n: 10, title: "Файлы, пути, командная строка" },
+    { n: 9, title: "Что такое ОС", file: "lessons/09.html", pass: "96e8d210", secret: "+BjbJ2sY2yCeEtoeMRXbLaUk2xjXFQ==", buildPass: "7a1bf78c", buildSecret: "krZMYASFTG3MtExgf7dNUSd8S3lZu0x/", season: 3 },
+    { n: 10, title: "Файлы, пути, командная строка", file: "lessons/10.html", pass: "1cf684ca", secret: "n+GX6DDjltH45pbWa+qX6krfl+k=", buildPass: "9df1f6fc", buildSecret: "3N1lrE/UZaPi12WgFdZlpRHvld/SszfeZrMLwMO1BQ==", season: 3 },
     { n: 11, title: "Windows, Linux, macOS, Android" },
     { n: 12, title: "Как устроены приложения и игры" },
   ]},

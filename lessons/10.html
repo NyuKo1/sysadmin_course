@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="ru" data-root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Урок 10. Файлы, пути, командная строка</title>
+  <meta name="description" content="Сезон 3. Что такое файл, имя и расширение, двойные расширения и маскировка вирусов, папки и дерево, полные и относительные пути, домашняя папка и AppData, командная строка cmd: dir, cd, mkdir, copy, move, ren, del, type, tree, звёздочка, Корзина и бэкап.">
+  <meta name="theme-color" content="#0d1210">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="../index.html"><span data-px="bit"></span>Памятьвиль</a>
+      <nav>
+        <a href="../index.html">Курс</a>
+        <a href="../glossary.html?lesson=10">Словарик</a>
+        <a href="#homework">ДЗ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" data-lesson="10">
+    <div class="lesson-head">
+      <p class="kicker"><span class="season-tag s3">Сезон 3</span> Месяц 3 · Урок 10 · Драйверная улица</p>
+      <h1>Файлы, пути, командная строка</h1>
+      <p class="muted">Всё, что лежит на компьютере, лежит в файлах: фото, игры, рефераты и сама Windows. Сегодня разбираемся, как устроено имя файла и почему «котик.jpg» может оказаться вирусом, как найти любой файл по адресу-пути и как управлять компьютером без мышки, одними командами. В конце нас ждёт Удалятор.</p>
+      <p class="muted small-note">Подчёркнутые пунктиром слова можно нажать: появится объяснение. Схемы в теории живые, а в песочнице командной строки можно печатать настоящие команды. Все слова курса собраны в <a href="../glossary.html?lesson=10">словарике</a>. Конспект для дома: <a href="../notes/10.html">урок 10 в PDF</a>.</p>
+    </div>
+
+    <ol class="steps" aria-label="План урока">
+      <li><a href="#story">Серия</a></li>
+      <li><a href="#warmup">Разминка</a></li>
+      <li><a href="#t1">Файлы</a></li>
+      <li><a href="#g1" class="game">Игра 1</a></li>
+      <li><a href="#t2">Пути</a></li>
+      <li><a href="#g2" class="game">Игра 2</a></li>
+      <li><a href="#t3">Командная строка</a></li>
+      <li><a href="#g3" class="game">Игра 3</a></li>
+      <li><a href="#practice" class="game">На учебном ПК</a></li>
+      <li><a href="#t4">Не терять файлы</a></li>
+      <li><a href="#boss" class="game">Босс</a></li>
+      <li><a href="#homework">Дома</a></li>
+    </ol>
+
+    <!-- Серия -->
+    <section class="block" id="story">
+      <span class="block-label">Серия · 5 мин</span>
+      <div class="story" data-story="l10-intro"></div>
+    </section>
+
+    <!-- Разминка -->
+    <section class="block" id="warmup">
+      <span class="block-label">Разминка · 5 мин</span>
+      <h2>Мем недели</h2>
+      <figure class="meme" aria-label="Мем">
+        <div class="meme-top">Реферат_финал.docx</div>
+        <div class="meme-pic meme-files" aria-hidden="true">
+          <span>📝 реферат.docx</span><span>📝 реферат_финал.docx</span><span>📝 реферат_финал_2.docx</span><span>📝 реферат_точно_финал.docx</span><span>📝 реферат_финал_ИСПРАВЛЕННЫЙ.docx</span><span class="hot">📝 реферат_финал_ИСПРАВЛЕННЫЙ_последний (3).docx</span>
+        </div>
+        <div class="meme-bottom">Каждый, кто сдавал реферат</div>
+      </figure>
+      <div class="panel">
+        <p><b>Вопрос на разогрев.</b> Тебе прислали файл <span class="mono">котик.jpg</span>. Ты дважды щёлкаешь по нему, а вместо котика ничего не открывается, только на секунду мигает экран. Что это могло быть? Запиши догадку, ответ в первом блоке.</p>
+      </div>
+    </section>
+
+    <!-- Теория 1 -->
+    <section class="block" id="t1">
+      <span class="block-label">Теория 1 · 25 мин</span>
+      <h2>Что такое файл</h2>
+      <p>Помнишь урок 7? Диск это огромный склад одинаковых ячеек-<dfn data-g="cluster">кластеров</dfn>, а <dfn data-g="fs">файловая система</dfn> это журнал склада: что где лежит. <dfn data-g="file">Файл</dfn> это одна запись в этом журнале: именованный кусок данных. Фото, песня, реферат, игра, даже сама Windows состоят из файлов. Для диска любой файл это просто байты, нули и единицы. Что внутри, знают программы.</p>
+      <p>У каждого файла есть:</p>
+      <ul>
+        <li><b>Имя</b>, например <span class="mono">реферат.docx</span>. Состоит из собственно имени и расширения.</li>
+        <li><b>Размер</b> в байтах (КБ, МБ, ГБ, вспоминаем урок 2).</li>
+        <li><b>Даты</b>: когда создан, когда изменён, когда открывался.</li>
+        <li><b>Место</b>, в какой папке он лежит. Это его адрес, <dfn data-g="path">путь</dfn>. Про пути второй блок.</li>
+        <li><b>Атрибуты</b>: «только чтение», «скрытый». И права: кому можно читать и менять.</li>
+      </ul>
+      <p>Всё это видно, если нажать на файл правой кнопкой → <b>«Свойства»</b>. Попробуй на любом файле на учебном компьютере.</p>
+
+      <h3>Имя и расширение</h3>
+      <p><dfn data-g="ext">Расширение</dfn> это буквы после <b>последней</b> точки в имени: <span class="mono">море<b>.jpg</b></span>, <span class="mono">трек<b>.mp3</b></span>, <span class="mono">setup<b>.exe</b></span>. По расширению Windows решает, какой программой открыть файл. <span class="mono">.txt</span> открывает Блокнот, <span class="mono">.jpg</span> «Фотографии», <span class="mono">.docx</span> Word. Это называется <dfn data-g="assoc">сопоставление файлов</dfn>. Поменять можно правой кнопкой → «Открыть с помощью» → «Выбрать другое приложение».</p>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Что внутри</th><th>Расширения</th><th>Чем откроется</th></tr></thead>
+          <tbody>
+            <tr><td>🖼 Картинки</td><td class="mono">.jpg .png .gif .bmp .webp</td><td>Фотографии, браузер, Paint</td></tr>
+            <tr><td>🎵 Звук</td><td class="mono">.mp3 .wav .flac .ogg</td><td>Медиаплеер, VLC</td></tr>
+            <tr><td>🎬 Видео</td><td class="mono">.mp4 .mkv .avi .mov</td><td>Кино и ТВ, VLC</td></tr>
+            <tr><td>📝 Документы</td><td class="mono">.txt .docx .pdf .xlsx .pptx</td><td>Блокнот, Word, браузер, Excel, PowerPoint</td></tr>
+            <tr><td>📦 Архивы</td><td class="mono">.zip .rar .7z</td><td>Проводник (zip), 7-Zip, WinRAR</td></tr>
+            <tr class="warn"><td>⚙ Программы и сценарии</td><td class="mono">.exe .msi .bat .cmd .scr .js .vbs</td><td><b>Запускаются</b> и могут делать что угодно</td></tr>
+            <tr><td>🧩 Системные</td><td class="mono">.dll .sys .ini .log .tmp</td><td>Библиотеки, драйверы, настройки, журналы, временные</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Важно понять: расширение это просто <b>подпись</b>, часть имени. Если переименовать <span class="mono">кот.jpg</span> в <span class="mono">кот.mp3</span>, картинка не станет песней. Плеер попробует её открыть и скажет «файл повреждён». Внутри те же байты, поменялась только подпись.</p>
+
+      <h3>Правила имён в Windows</h3>
+      <ul>
+        <li>Нельзя символы <span class="mono">\ / : * ? " &lt; &gt; |</span>. У них особая роль: <span class="mono">\</span> разделяет папки, <span class="mono">*</span> и <span class="mono">?</span> это маски, о них в четвёртом блоке.</li>
+        <li>Большие и маленькие буквы Windows не различает: <span class="mono">Отчёт.TXT</span> и <span class="mono">отчёт.txt</span> это один и тот же файл. А вот Linux различает!</li>
+        <li>Пробелы и русские буквы можно. Но в командной строке имя с пробелами пишут в кавычках: <span class="mono">"мой файл.txt"</span>.</li>
+        <li>Имя до 255 символов, весь путь вместе с папками обычно до 260 символов.</li>
+        <li>Нельзя называть файлы <span class="mono">CON</span>, <span class="mono">PRN</span>, <span class="mono">NUL</span>, <span class="mono">COM1</span>: это старые имена устройств из времён DOS. Да, до сих пор!</li>
+      </ul>
+
+      <h3>Ответ на разминку: Маскировщик</h3>
+      <p>По умолчанию Windows <b>прячет расширения</b> известных типов. Файл <span class="mono">котик.jpg.exe</span> Проводник показывает как «котик.jpg». Человек видит картинку, щёлкает, и запускается программа. Это <dfn data-g="dblext">двойное расширение</dfn>, старый трюк вирусов. Считается только последнее расширение. Попробуй сам: впиши имя или выбери готовое.</p>
+      <div data-fx-name></div>
+      <div class="danger-box">
+        <p><b>Включи показ расширений.</b> Windows 10: Проводник (<b>Win + E</b>) → вкладка <b>«Вид»</b> → группа «Показать или скрыть» → галочка <b>«Расширения имён файлов»</b>. Windows 11: «Вид» → «Показать» → «Расширения имён файлов». Это первое, что делает любой сисадмин на новом компьютере.</p>
+      </div>
+      <ul>
+        <li>Значок не доказательство: программа может нарисовать себе значок картинки, PDF или папки.</li>
+        <li>Проверка: правой кнопкой → «Свойства» → строка <b>«Тип файла»</b>. «Приложение (.exe)» значит программа.</li>
+        <li>Незнакомые <span class="mono">.exe .scr .bat .js .vbs</span> из почты, мессенджеров и с флешек не открываем. Особенно если «ответы на контрольную» или «бесплатные робуксы».</li>
+      </ul>
+
+      <h3>Ярлык это не файл</h3>
+      <p><dfn data-g="shortcut">Ярлык</dfn> (<span class="mono">.lnk</span>, значок со стрелочкой) это маленькая записка «настоящий файл лежит вон там». Удалил ярлык игры с рабочего стола, и игра никуда не делась. Скопировал ярлык на флешку, и дома игра не запустится: записка указывает на папку, которой там нет. Куда ведёт ярлык: правой кнопкой → «Свойства» → «Объект».</p>
+
+      <div class="quiz" data-quiz>
+        <p class="q">Друг прислал «ответы_контрольная.pdf». В свойствах написано: «Тип файла: Приложение (.exe)». Что это?</p>
+        <button data-ok>Программа, замаскированная под PDF: не открывать</button>
+        <button>Обычный PDF, просто Windows ошиблась</button>
+        <button>Архив с ответами</button>
+        <p class="quiz-why">Полное имя ответы_контрольная.pdf.exe. Последнее расширение .exe, значит это программа. Скорее всего вирус: «ответы» это любимая приманка.</p>
+      </div>
+
+      <div class="hero-says">
+        <span class="hd-ava" data-hd="konsol"></span>
+        <div class="bubble"><span class="who">Консоль</span>
+          Не верь имени, верь расширению. А ещё лучше включи расширения навсегда, и Маскировщик останется без маски.</div>
+      </div>
+
+      <div class="lock-note"><p>Как программы узнают тип файла, если расширение соврали. Что такое «магические байты». Почему в Linux расширения почти не нужны. Зачем у файла три даты.</p>
+        <div class="lock-open">
+        <p>Многие форматы начинаются с одинаковых байтов, <b>сигнатуры</b>: PNG всегда начинается с байтов <span class="mono">89 50 4E 47</span> (буквы «‰PNG»), PDF с «%PDF», ZIP и DOCX с «PK» (DOCX это и правда zip-архив с XML-файлами внутри!), а программы Windows с «MZ», инициалов разработчика Марка Збиковски. Поэтому «Фотографии» откроют PNG, даже если его переименовали в .jpg.</p>
+        <p>В <b>Linux</b> программу делает программой не расширение, а право «выполнять» (x) в правах файла. Поэтому там файлы часто вообще без расширений.</p>
+        <p>Три даты: <b>создан</b> (когда файл появился на этом диске: при копировании дата создания новая!), <b>изменён</b> (когда меняли содержимое) и <b>открыт</b>. Криминалисты по ним восстанавливают, что происходило на компьютере.</p>
+        </div></div>
+    </section>
+
+    <!-- Игра 1 -->
+    <section class="block" id="g1">
+      <span class="block-label game">Игра 1 · 15 мин</span>
+      <div class="minigame" data-config="l10-ext"></div>
+    </section>
+
+    <!-- Теория 2 -->
+    <section class="block" id="t2" data-stage="1">
+      <div class="story" data-story="l10-g1"></div>
+      <span class="block-label">Теория 2 · 25 мин</span>
+      <h2>Папки, дерево и пути</h2>
+
+      <h3>Дерево папок</h3>
+      <p>Файлов на компьютере сотни тысяч. Чтобы не утонуть, их раскладывают по <dfn data-g="folder">папкам</dfn> (в книжках и Linux говорят «каталог» или «директория»). Папки вложены друг в друга, получается <dfn data-g="tree">дерево</dfn>, только перевёрнутое: наверху <dfn data-g="root">корень диска</dfn> <span class="mono">C:\</span>, от него ветки-папки, на ветках листья-файлы.</p>
+      <p>Это как почтовый адрес: страна → город → улица → дом → квартира. Есть Москва на улице Ленина и Казань на улице Ленина, и это разные дома. Так и файл <span class="mono">история.docx</span> может лежать в десяти папках сразу, и это будут десять разных файлов.</p>
+
+      <h3>Что лежит на диске C:</h3>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Папка</th><th>Что там</th><th>Трогать?</th></tr></thead>
+          <tbody>
+            <tr class="warn"><td class="mono">C:\Windows</td><td>Сама Windows: ядро, драйверы, системные программы (в <span class="mono">System32</span>)</td><td>Нет</td></tr>
+            <tr class="warn"><td class="mono">C:\Program Files</td><td>Установленные 64-битные программы</td><td>Только через установку и удаление программ</td></tr>
+            <tr class="warn"><td class="mono">C:\Program Files (x86)</td><td>Старые 32-битные программы (помнишь x64 из урока 8?)</td><td>Так же</td></tr>
+            <tr class="ok"><td class="mono">C:\Users</td><td>Домашние папки всех пользователей компьютера</td><td>Своя папка да, чужие нет</td></tr>
+            <tr><td class="mono">C:\ProgramData</td><td>Скрытая: общие настройки программ для всех</td><td>Нет</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Твоя домашняя папка</h3>
+      <p>Всё личное лежит в <dfn data-g="userprofile">домашней папке</dfn> <span class="mono">C:\Users\Имя</span>. Проводник показывает папки внутри по-русски, но настоящие имена английские. В путях и в командной строке видны именно они:</p>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Проводник пишет</th><th>Настоящее имя</th><th>Что там</th></tr></thead>
+          <tbody>
+            <tr><td>Рабочий стол</td><td class="mono">Desktop</td><td>Всё, что лежит на рабочем столе</td></tr>
+            <tr><td>Документы</td><td class="mono">Documents</td><td>Рефераты, сохранения некоторых игр</td></tr>
+            <tr><td>Загрузки</td><td class="mono">Downloads</td><td>Всё, что скачал браузер. Отсюда и приходят Маскировщики</td></tr>
+            <tr><td>Изображения</td><td class="mono">Pictures</td><td>Фото и скриншоты (Win + PrtScn кладёт их в Pictures\Screenshots)</td></tr>
+            <tr><td>Музыка, Видео</td><td class="mono">Music, Videos</td><td>Музыка и видео</td></tr>
+            <tr><td>(не видно)</td><td class="mono">AppData</td><td><dfn data-g="appdata">Скрытая</dfn>: настройки, кэш и сохранения программ и игр</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><dfn data-g="hidden">Скрытые</dfn> папки и файлы Windows не показывает, чтобы их случайно не сломали. Увидеть: Проводник → «Вид» → галочка <b>«Скрытые элементы»</b>. Они станут полупрозрачными.</p>
+
+      <h3>Путь: адрес файла</h3>
+      <p><b>Полный путь</b> (<dfn data-g="abspath">абсолютный</dfn>) это диск и все папки сверху вниз через <dfn data-g="backslash">обратную косую черту</dfn> <span class="mono">\</span>, а в конце имя файла:</p>
+      <div class="pq-path mono">C:\Users\Бит\Documents\Школа\история.docx</div>
+      <p>Читаем: диск C, папка Users, в ней папка Бит, в ней Documents, в ней Школа, а там файл история.docx. Полный путь работает откуда угодно, как полный почтовый адрес.</p>
+      <ul>
+        <li><b>Увидеть путь в Проводнике:</b> нажми в пустое место адресной строки, и «Этот компьютер › Документы» превратится в настоящий путь.</li>
+        <li><b>Скопировать путь файла:</b> зажми Shift, нажми на файл правой кнопкой → <b>«Копировать как путь»</b>.</li>
+        <li><b>Перейти по пути:</b> вставь путь в адресную строку Проводника и нажми Enter.</li>
+      </ul>
+
+      <h3>Относительный путь и две точки</h3>
+      <p><dfn data-g="relpath">Относительный</dfn> путь начинается не с диска, а с того места, где ты сейчас стоишь. Как объяснить дорогу: «через дорогу и налево». Понятно, только если знаешь, откуда идти.</p>
+      <ul>
+        <li><span class="mono">Школа\история.docx</span>: из текущей папки зайти в Школа и взять файл.</li>
+        <li><span class="mono"><dfn data-g="dotdot">..</dfn></span> (две точки) значит <b>папка на уровень выше</b>, родительская.</li>
+        <li><span class="mono">..\Music\трек.mp3</span>: подняться на одну папку вверх, зайти в Music, взять трек.</li>
+        <li><span class="mono">..\..</span>: подняться на две папки вверх.</li>
+        <li><span class="mono">.</span> (одна точка) значит «эта самая папка».</li>
+      </ul>
+      <p>Поиграй с деревом: выбери, где ты стоишь (📍), и куда нужно попасть (🎯).</p>
+      <div data-fx-tree></div>
+      <p>Относительные пути нужны везде: в играх (уровень загружает <span class="mono">textures\stone.png</span> из своей папки, где бы игра ни стояла), на сайтах (этот сайт берёт картинки по пути <span class="mono">../assets/gif/</span>) и в командной строке.</p>
+
+      <h3>Слеши: \ и /</h3>
+      <p>В Windows папки разделяет обратная косая <span class="mono">\</span>. В Linux, macOS, Android и в адресах сайтов прямая <span class="mono">/</span>: <span class="mono">/home/bit/Documents</span>, <span class="mono">https://site.ru/lessons/10.html</span>. Командная строка Windows обычно понимает и прямую черту.</p>
+
+      <div class="quiz" data-quiz>
+        <p class="q">Ты в папке C:\Users\Бит\Documents\Школа. Куда ведёт путь ..\..\Music?</p>
+        <button data-ok>C:\Users\Бит\Music</button>
+        <button>C:\Users\Бит\Documents\Music</button>
+        <button>C:\Music</button>
+        <p class="quiz-why">Первое «..» поднимает из Школа в Documents, второе из Documents в Бит. Оттуда заходим в Music: C:\Users\Бит\Music.</p>
+      </div>
+
+      <div class="hero-says">
+        <span class="hd-ava" data-hd="konsol"></span>
+        <div class="bubble"><span class="who">Консоль</span>
+          Путь это адрес. Зная адрес, найдёшь что угодно за секунду, хоть среди миллиона файлов. А «..» это просто шаг назад, к родителям.</div>
+      </div>
+
+      <div class="lock-note"><p>Переменные вроде %USERPROFILE% и %TEMP%. Сетевые пути \\сервер\папка. Как выглядят пути в Linux и Android. Почему путь не может быть длиннее 260 символов.</p>
+        <div class="lock-open">
+        <p><b>Переменные окружения</b> подставляют путь сами: <span class="mono">%USERPROFILE%</span> это <span class="mono">C:\Users\Имя</span> текущего пользователя, <span class="mono">%TEMP%</span> его папка временных файлов, <span class="mono">%APPDATA%</span> папка Roaming. Вставь <span class="mono">%TEMP%</span> в адресную строку Проводника и посмотри, сколько там мусора.</p>
+        <p><b>Сетевые пути</b> начинаются с двух косых: <span class="mono">\\SERVER\Общая\отчёт.docx</span>. Так открывают папки на других компьютерах сети. Подробнее в месяце про сети.</p>
+        <p>В <b>Linux</b> нет букв дисков: всё растёт из одного корня <span class="mono">/</span>. Домашняя папка <span class="mono">/home/bit</span> (короче <span class="mono">~</span>), программы в <span class="mono">/usr/bin</span>, флешка появляется как папка <span class="mono">/media/bit/FLASH</span>. В Android твои фото лежат в <span class="mono">/storage/emulated/0/DCIM/Camera</span>.</p>
+        <p>Ограничение <b>260 символов</b> (MAX_PATH) осталось со времён Windows 95. В Windows 10 его можно снять, но многие старые программы всё равно сломаются на длинных путях. Поэтому не делай папки «Новая папка\Новая папка (2)\Новая папка (2)\...».</p>
+        </div></div>
+    </section>
+
+    <!-- Игра 2 -->
+    <section class="block" id="g2" data-stage="1">
+      <span class="block-label game">Игра 2 · 15 мин</span>
+      <div class="minigame" data-config="l10-paths"></div>
+    </section>
+
+    <!-- Теория 3 -->
+    <section class="block" id="t3" data-stage="2">
+      <div class="story" data-story="l10-g2"></div>
+      <span class="block-label">Теория 3 · 25 мин</span>
+      <h2>Командная строка</h2>
+      <p><dfn data-g="cli">Командная строка</dfn> это способ управлять компьютером <b>текстом</b>. Пишешь команду, жмёшь Enter, компьютер отвечает текстом. Так работали все компьютеры до появления окон и мышки, и так до сих пор работают сисадмины.</p>
+      <h3>Зачем она, если есть мышка</h3>
+      <ul>
+        <li><b>Серверы.</b> Большинство серверов в интернете работает без экрана и мышки. Сисадмин подключается к ним по сети и печатает команды.</li>
+        <li><b>Скорость.</b> Скопировать все 500 фотографий .jpg из 30 папок мышкой займёт полчаса, а командой одну строку.</li>
+        <li><b>Автоматизация.</b> Команды можно записать в файл-сценарий (<span class="mono">.bat</span>) и запускать каждый день сами по себе: например, бэкап.</li>
+        <li><b>Точность и ремонт.</b> Когда Windows не грузится, в среде восстановления есть только командная строка. Мы уже видели её в уроках 7 и 8 (diskpart, установка драйверов).</li>
+      </ul>
+
+      <h3>Как открыть</h3>
+      <ul>
+        <li><b>Win + R</b> → набрать <span class="mono">cmd</span> → Enter. Это <dfn data-g="cmd">cmd</dfn>, классическая командная строка Windows.</li>
+        <li>Пуск → начать печатать «cmd» или «Командная строка».</li>
+        <li>В Проводнике в адресной строке набрать <span class="mono">cmd</span> и Enter: командная строка откроется <b>сразу в этой папке</b>. Удобный трюк!</li>
+        <li>Есть ещё <dfn data-g="powershell">PowerShell</dfn>, новая и более мощная командная строка. В Windows 11 обе живут в приложении «Терминал».</li>
+      </ul>
+
+      <h3>Приглашение и текущая папка</h3>
+      <p>Командная строка всегда «стоит» в какой-то папке. Это <dfn data-g="cwd">текущая папка</dfn>, и её видно в <dfn data-g="prompt">приглашении</dfn> перед мигающим курсором:</p>
+      <div class="pq-path mono">C:\Users\Бит&gt;_</div>
+      <p>Значит: «я в папке C:\Users\Бит и жду команду». Все относительные пути считаются отсюда.</p>
+
+      <h3>Главные команды</h3>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Команда</th><th>Что делает</th><th>Пример</th></tr></thead>
+          <tbody>
+            <tr><td class="mono"><b>help</b></td><td>Список команд. <span class="mono">команда /?</span> подсказка по одной команде</td><td class="mono">dir /?</td></tr>
+            <tr><td class="mono"><b>dir</b></td><td>Показать, что лежит в папке. <span class="mono">/a</span> со скрытыми</td><td class="mono">dir<br>dir /a<br>dir *.jpg</td></tr>
+            <tr><td class="mono"><b>cd</b></td><td>Перейти в папку</td><td class="mono">cd Documents<br>cd ..<br>cd \<br>cd C:\Windows</td></tr>
+            <tr><td class="mono"><b>D:</b></td><td>Перейти на другой диск</td><td class="mono">D:</td></tr>
+            <tr><td class="mono"><b>mkdir</b> (md)</td><td>Создать папку (можно сразу цепочку)</td><td class="mono">mkdir Проекты\Сайт</td></tr>
+            <tr><td class="mono"><b>type</b></td><td>Показать текст файла</td><td class="mono">type план.txt</td></tr>
+            <tr><td class="mono"><b>echo</b></td><td>Вывести текст. Со стрелкой <span class="mono">&gt;</span> записать в файл</td><td class="mono">echo Привет &gt; a.txt</td></tr>
+            <tr><td class="mono"><b>copy</b></td><td>Копировать файлы (оригинал остаётся)</td><td class="mono">copy реферат.docx D:\Бэкап</td></tr>
+            <tr><td class="mono"><b>move</b></td><td>Переместить файл или папку (оригинала больше нет)</td><td class="mono">move мем.png ..\Pictures</td></tr>
+            <tr><td class="mono"><b>ren</b></td><td>Переименовать</td><td class="mono">ren черновик.txt финал.txt</td></tr>
+            <tr class="warn"><td class="mono"><b>del</b> (erase)</td><td>Удалить файлы. <b>Мимо Корзины!</b></td><td class="mono">del старое.txt</td></tr>
+            <tr class="warn"><td class="mono"><b>rmdir</b> (rd)</td><td>Удалить пустую папку. <span class="mono">/s</span> вместе со всем внутри</td><td class="mono">rd Пустая</td></tr>
+            <tr><td class="mono"><b>tree</b></td><td>Нарисовать дерево папок. <span class="mono">/f</span> с файлами</td><td class="mono">tree /f</td></tr>
+            <tr><td class="mono"><b>cls</b></td><td>Очистить экран</td><td class="mono">cls</td></tr>
+            <tr><td class="mono"><b>whoami</b>, <b>ver</b></td><td>Кто я, версия Windows</td><td class="mono">whoami</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Лайфхаки</h3>
+      <ul>
+        <li><b>Tab</b> дописывает имя файла или папки: набери <span class="mono">cd Doc</span> и нажми Tab. Меньше опечаток!</li>
+        <li><b>Стрелка вверх</b> повторяет прошлые команды.</li>
+        <li>Регистр не важен: <span class="mono">DIR</span>, <span class="mono">dir</span> и <span class="mono">Dir</span> одно и то же.</li>
+        <li>Имя с пробелами в кавычках: <span class="mono">cd "Program Files"</span>.</li>
+        <li>Ошибка «не является внутренней или внешней командой» значит опечатку в названии команды. «Системе не удается найти указанный путь» значит опечатку в пути.</li>
+      </ul>
+
+      <h3>Песочница</h3>
+      <p>Это настоящая командная строка, только диск виртуальный: можно всё, ничего не сломается. Начни с <span class="mono">dir</span>, потом <span class="mono">cd Documents</span>, <span class="mono">type план.txt</span>, <span class="mono">tree /f</span>.</p>
+      <div data-fx-term></div>
+
+      <div class="quiz" data-quiz>
+        <p class="q">Приглашение C:\Users\Бит&gt;. Ты набрал cd Documents, потом cd ..\Music. Где ты теперь?</p>
+        <button data-ok>C:\Users\Бит\Music</button>
+        <button>C:\Users\Бит\Documents\Music</button>
+        <button>C:\Music</button>
+        <p class="quiz-why">После первой команды ты в C:\Users\Бит\Documents. Две точки поднимают обратно в Бит, а оттуда в Music.</p>
+      </div>
+
+      <div class="hero-says">
+        <span class="hd-ava" data-hd="konsol"></span>
+        <div class="bubble"><span class="who">Консоль</span>
+          Не бойся чёрного окна. dir и cd ничего не ломают, а Tab и стрелка вверх сделают тебя быстрее любой мышки.</div>
+      </div>
+
+      <div class="lock-note"><p>Как те же команды выглядят в Linux и macOS. Что умеет PowerShell. Как написать свой первый .bat-сценарий.</p>
+        <div class="lock-open">
+        <div class="table-wrap"><table class="tbl"><thead><tr><th>Windows cmd</th><th>Linux / macOS</th><th>PowerShell</th></tr></thead><tbody>
+          <tr><td class="mono">dir</td><td class="mono">ls</td><td class="mono">Get-ChildItem (или dir, ls)</td></tr>
+          <tr><td class="mono">cd</td><td class="mono">cd</td><td class="mono">Set-Location (или cd)</td></tr>
+          <tr><td class="mono">copy</td><td class="mono">cp</td><td class="mono">Copy-Item</td></tr>
+          <tr><td class="mono">move</td><td class="mono">mv</td><td class="mono">Move-Item</td></tr>
+          <tr><td class="mono">del</td><td class="mono">rm</td><td class="mono">Remove-Item</td></tr>
+          <tr><td class="mono">type</td><td class="mono">cat</td><td class="mono">Get-Content</td></tr>
+          <tr><td class="mono">cls</td><td class="mono">clear</td><td class="mono">Clear-Host</td></tr>
+        </tbody></table></div>
+        <p><b>Сценарий .bat</b>: открой Блокнот, напиши две строки <span class="mono">echo Привет, я сценарий!</span> и <span class="mono">pause</span>, сохрани как <span class="mono">привет.bat</span> (тип «Все файлы»). Двойной щелчок, и команды выполнятся сами. Вот почему .bat из интернета опасен: внутри может быть что угодно, хоть <span class="mono">del</span>.</p>
+        </div></div>
+    </section>
+
+    <!-- Игра 3 -->
+    <section class="block" id="g3" data-stage="2">
+      <span class="block-label game">Игра 3 · 20 мин</span>
+      <div class="minigame" data-config="l10-term"></div>
+    </section>
+
+    <!-- Практика на настоящем компьютере -->
+    <section class="block" id="practice" data-stage="3" data-gate="build"
+      data-gate-title="Нужен код командной строки"
+      data-gate-text="Выполните задания на учебном компьютере. Когда всё будет готово, учитель проверит папку Практика и скажет код. Введи его здесь, и откроется последний блок теории и битва с Удалятором."
+      data-gate-placeholder="код командной строки"
+      data-gate-err="Код не подходит. Его скажет учитель, когда проверит вашу работу">
+      <span class="block-label game">На учебном ПК · 35 мин</span>
+      <h2>Настоящая командная строка</h2>
+      <p>Тот самый учебный компьютер с Windows из урока 8. Сегодня работаем в настоящих Проводнике и cmd. Роли: один за клавиатурой, штурман читает задание и диктует команду, контролёр проверяет каждую команду <b>до</b> Enter, летописец записывает, что получилось.</p>
+      <div class="danger-box">
+        <p><b>Правило практики:</b> работаем только в папке <span class="mono">C:\Практика</span>, которую создадим сами. Команды <span class="mono">del</span> и <span class="mono">rd</span> только там и только после <span class="mono">dir</span> с той же маской. Контролёр говорит «можно», и только тогда Enter.</p>
+      </div>
+      <div class="panel build-checklist" id="checklist" data-checklist="l10-cmd">
+        <div class="cl-head">
+          <h3>Задания</h3>
+          <span class="cl-count mono" data-checklist-count></span>
+        </div>
+        <p class="muted small">Галочки сохраняются на этом устройстве. Можно распечатать.</p>
+        <ol class="cl-list">
+          <li><label><input type="checkbox" value="ext"> Проводник (Win + E) → «Вид»: включили «Расширения имён файлов» и «Скрытые элементы». Нашли в C:\Users\вашаПапка скрытую AppData</label></li>
+          <li><label><input type="checkbox" value="props"> Правой кнопкой → «Свойства» на любой картинке: записали тип файла, размер и размер на диске. Почему они разные? (вспоминаем кластеры из урока 7)</label></li>
+          <li><label><input type="checkbox" value="path"> Нажали на адресную строку Проводника и увидели настоящий путь к «Документам». Shift + правая кнопка → «Копировать как путь» на любом файле, вставили в Блокнот</label></li>
+          <li><label><input type="checkbox" value="open"> Открыли cmd тремя способами: Win + R → cmd; через Пуск; набрав cmd в адресной строке Проводника. Чем отличается текущая папка в третьем случае?</label></li>
+          <li><label><input type="checkbox" value="walk"> whoami, ver, dir, cd Documents, cd .., cd \, cd C:\Windows\System32, dir notepad.exe. Записали, сколько байт весит Блокнот</label></li>
+          <li><label><input type="checkbox" value="make"> cd \ → mkdir Практика → cd Практика → mkdir Фото Тексты Мусор → tree</label></li>
+          <li><label><input type="checkbox" value="echo"> echo Привет от группы &gt; Тексты\привет.txt → type Тексты\привет.txt. Открыли этот же файл в Блокноте двойным щелчком</label></li>
+          <li><label><input type="checkbox" value="copy"> Скопировали две картинки из C:\Windows\Web\Wallpaper\Windows в Фото командой copy со звёздочкой (*.jpg). Проверили dir Фото</label></li>
+          <li><label><input type="checkbox" value="ren"> ren в папке Фото: переименовали одну картинку в обои.jpg. move обои.jpg ..\Тексты. Проверили tree /f</label></li>
+          <li><label><input type="checkbox" value="del"> echo 1 &gt; Мусор\a.tmp и echo 2 &gt; Мусор\b.tmp и echo важно &gt; Мусор\важно.txt. dir Мусор\*.tmp → del Мусор\*.tmp → dir Мусор. Убедились, что важно.txt жив, а .tmp нет даже в Корзине</label></li>
+          <li><label><input type="checkbox" value="bin"> Удалили привет.txt мышкой в Проводнике и восстановили его из Корзины. Сравнили с del</label></li>
+          <li><label><input type="checkbox" value="fake"> Учитель положил в C:\Практика файл с двойным расширением. Нашли его через dir и через «Свойства» и объяснили, почему он опасен</label></li>
+        </ol>
+        <div class="cl-btns">
+          <button type="button" class="btn ghost" data-print="checklist">Распечатать</button>
+          <button type="button" class="btn ghost" data-checklist-reset>Снять все галочки</button>
+        </div>
+      </div>
+      <p>Летописец, покажите учителю вывод <span class="mono">tree /f C:\Практика</span>: по нему видно всю вашу работу.</p>
+    </section>
+
+    <!-- Теория 4 -->
+    <section class="block" id="t4" data-stage="4">
+      <div class="story" data-story="l10-raid"></div>
+      <span class="block-label">Теория 4 · 20 мин</span>
+      <h2>Как не потерять файлы</h2>
+
+      <h3>Звёздочка и вопрос</h3>
+      <p>В командной строке можно указать сразу много файлов <dfn data-g="wildcard">маской</dfn>:</p>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Маска</th><th>Что подходит</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">*.jpg</td><td>Все файлы с расширением .jpg</td></tr>
+            <tr><td class="mono">отчёт*</td><td>Всё, что начинается на «отчёт»: отчёт.txt, отчёт_2026.docx</td></tr>
+            <tr><td class="mono">фото?.png</td><td>фото1.png, фото2.png, фотоA.png (ровно один символ на месте ?)</td></tr>
+            <tr class="warn"><td class="mono">*.*</td><td>ВСЕ файлы в папке</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>С <span class="mono">copy</span> маска это суперсила: <span class="mono">copy *.docx D:\Бэкап</span> спасает все документы одной строкой. С <span class="mono">del</span> это оружие: <span class="mono">del *.*</span> удаляет всё в папке.</p>
+
+      <h3>Корзина и del</h3>
+      <div class="table-wrap">
+        <table class="tbl bios-safe">
+          <thead><tr><th>Как удалили</th><th>Куда делся файл</th><th>Вернуть?</th></tr></thead>
+          <tbody>
+            <tr class="ok"><td>Проводник: клавиша Delete или «Удалить»</td><td>В <dfn data-g="recycle">Корзину</dfn></td><td>Да: Корзина → правой кнопкой → «Восстановить»</td></tr>
+            <tr class="warn"><td>Проводник: <b>Shift + Delete</b></td><td>Мимо Корзины</td><td>Почти никогда</td></tr>
+            <tr class="warn"><td>Командная строка: <dfn data-g="del">del</dfn>, erase, rd /s</td><td>Мимо Корзины</td><td>Почти никогда</td></tr>
+            <tr class="warn"><td>С флешки или сетевой папки</td><td>Обычно мимо Корзины</td><td>Почти никогда</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>«Почти» потому, что сразу после удаления данные ещё лежат на диске, а файловая система просто пометила место свободным (урок 7). Специальные программы иногда спасают такие файлы. На SSD с TRIM шансов почти нет.</p>
+
+      <h3>Правило сисадмина</h3>
+      <ol>
+        <li><b>Сначала смотри, потом удаляй:</b> перед <span class="mono">del *.tmp</span> набери <span class="mono">dir *.tmp</span> и прочитай список. Ровно эти файлы и удалятся.</li>
+        <li><b>Проверь приглашение:</b> в той ли ты папке? <span class="mono">del *.*</span> в <span class="mono">C:\Users\Бит\Documents</span> и в <span class="mono">C:\Практика\Мусор</span> это совсем разные последствия.</li>
+        <li><b>Удаляй по точному имени</b>, если надо убрать один файл. Звёздочку только когда точно знаешь, что она поймает.</li>
+        <li><b>Бэкап до опасных действий:</b> <span class="mono">copy</span> сначала, <span class="mono">del</span> потом.</li>
+      </ol>
+
+      <h3>Бэкап: правило 3-2-1</h3>
+      <p>Помнишь <dfn data-g="backup">резервную копию</dfn> из урока 4? Сисадмины держат важное по правилу <b>3-2-1</b>: <b>3</b> копии данных, на <b>2</b> разных носителях (диск компьютера и внешний диск), и <b>1</b> копия в другом месте (облако или дома у бабушки). Удалятор, вирус-шифровальщик, сгоревший диск или пролитый чай: с бэкапом ничего не страшно.</p>
+      <ul>
+        <li>Встроенные помощники: <b>OneDrive</b> или Google Диск для папок Документы и Изображения, «История файлов» в Windows для внешнего диска.</li>
+        <li>Простой бэкап командой: <span class="mono">copy *.docx D:\Бэкап</span>. А для целых папок с подпапками есть мощная команда <span class="mono">robocopy</span>.</li>
+      </ul>
+
+      <h3>Скрытый не значит защищённый</h3>
+      <p>Скрытый файл видно через <span class="mono">dir /a</span> или галочку в Проводнике. Настоящая защита это права доступа (урок 9: свои файлы можно, чужие нельзя) и пароль на учётной записи. Если командная строка пишет «Отказано в доступе», это права сработали: файл чужой или системный.</p>
+
+      <div class="quiz" data-quiz>
+        <p class="q">Нужно удалить в папке Загрузки все временные файлы .tmp, но оставить остальное. Что делаем?</p>
+        <button data-ok>dir *.tmp, проверяем список, потом del *.tmp</button>
+        <button>del *.* (быстрее)</button>
+        <button>rd /s Загрузки</button>
+        <p class="quiz-why">Маска *.tmp поймает только временные файлы. dir с той же маской заранее покажет, что именно удалится. del *.* и rd /s уничтожат всё вместе с полезным.</p>
+      </div>
+
+      <div class="hero-says">
+        <span class="hd-ava" data-hd="kernel"></span>
+        <div class="bubble"><span class="who">Кернел</span>
+          Я выполню любую команду, которую разрешают права. Даже глупую. Поэтому думать до Enter должен ты, а не я.</div>
+      </div>
+
+      <div class="lock-note"><p>Как работает robocopy. Что такое теневые копии и «Предыдущие версии». Почему вирусы-шифровальщики первым делом удаляют бэкапы.</p>
+        <div class="lock-open">
+        <p><span class="mono">robocopy C:\Users\Бит\Documents D:\Бэкап\Docs /E</span> копирует папку со всеми подпапками, а при повторном запуске докопирует только новое и изменённое. Сисадмины ставят такую команду в Планировщик заданий, и бэкап делается каждую ночь сам.</p>
+        <p><b>Теневые копии</b>: Windows иногда сохраняет прошлые состояния файлов (вместе с точками восстановления из урока 8). Правой кнопкой по папке → «Свойства» → «Предыдущие версии». Бывает, что там лежит вчерашняя версия случайно испорченного реферата.</p>
+        <p><b>Шифровальщики</b> шифруют все файлы и требуют выкуп. Умные первым делом удаляют теневые копии и ищут подключённые диски с бэкапами. Поэтому одна копия должна быть отключена от компьютера или жить в облаке с историей версий.</p>
+        </div></div>
+    </section>
+
+    <!-- Босс -->
+    <section class="block" id="boss" data-stage="4">
+      <span class="block-label game">Финальная битва · 15 мин</span>
+      <div class="minigame" data-config="l10-boss"></div>
+    </section>
+
+    <!-- Дома -->
+    <section class="block" id="homework" data-stage="5">
+      <div class="story" data-story="l10-finale"></div>
+      <span class="block-label home">Дома · около 1 часа</span>
+      <h2>Рейтинг, повторение и ДЗ</h2>
+
+      <h3>Рейтинг класса</h3>
+      <p class="muted">Очки из четырёх игр урока. Войди под своим ником и PIN-кодом от учителя.</p>
+      <div data-leaderboard="l10"></div>
+
+      <div class="panel">
+        <h3>Коротко</h3>
+        <ul>
+          <li>Файл: именованный кусок данных. Имя, расширение, размер, даты, место (путь), атрибуты. Всё видно в «Свойствах».</li>
+          <li>Расширение: буквы после последней точки. По нему Windows выбирает программу. Это только подпись: переименование не меняет содержимое.</li>
+          <li>Windows прячет расширения. котик.jpg.exe показывается как «котик.jpg», а это программа. Включи «Вид → Расширения имён файлов». Проверяй «Тип файла» в свойствах.</li>
+          <li>Нельзя в именах: \ / : * ? " &lt; &gt; |. Регистр Windows не различает. Ярлык (.lnk) только указатель.</li>
+          <li>Папки образуют дерево от корня C:\. Windows и Program Files не трогаем, своё лежит в C:\Users\Имя: Desktop, Documents, Downloads, Pictures, Music, Videos, скрытая AppData.</li>
+          <li>Полный путь: C:\Users\Бит\Documents\реферат.docx, работает откуда угодно. Относительный: от текущей папки. «..» на уровень вверх, «.» эта папка.</li>
+          <li>Командная строка: Win + R → cmd. Приглашение показывает текущую папку. dir, cd, mkdir, type, echo &gt;, copy, move, ren, del, rd, tree, cls, help. Tab дописывает, стрелка вверх повторяет.</li>
+          <li>Маски: * любые символы, ? один символ. copy *.docx спасает, del *.* губит.</li>
+          <li>Проводник удаляет в Корзину, del и Shift + Delete мимо неё. Перед del смотри dir с той же маской. Бэкап по правилу 3-2-1.</li>
+        </ul>
+      </div>
+
+      <h3>Слова урока</h3>
+      <p class="muted">Все слова курса в <a href="../glossary.html?lesson=10">словарике</a>. Повтори эти:</p>
+      <div class="panel" data-glossary-lesson="10"></div>
+
+      <h3>Практика дома</h3>
+      <p>Делай задания <b>вместе со взрослыми</b>. Смотреть и создавать можно всё, а удалять командой del дома нельзя без взрослого. Подробный конспект с картинками и ответами: <a href="../notes/10.html">урок 10 для дома (можно скачать PDF)</a>.</p>
+      <ol>
+        <li><b>Расширения.</b> Включи в Проводнике показ расширений и скрытых элементов (покажи взрослым, как это делается). Найди в «Загрузках» три файла с разными расширениями и запиши, чем каждый открывается.</li>
+        <li><b>Путь.</b> Найди на компьютере любую свою фотографию. Скопируй её полный путь (Shift + правая кнопка → «Копировать как путь») и запиши. Сколько в нём папок?</li>
+        <li><b>Командная строка.</b> Win + R → cmd. Набери по очереди: <span class="mono">whoami</span>, <span class="mono">cd Documents</span>, <span class="mono">dir</span>, <span class="mono">cd ..</span>, <span class="mono">tree Pictures</span>. Что показала каждая команда?</li>
+        <li><b>Своя папка.</b> В командной строке создай в Documents папку Урок10, внутри файл командой <span class="mono">echo Я умею командную строку &gt; Урок10\я.txt</span> и прочитай его командой type.</li>
+        <li><b>Бэкап семьи.</b> Спроси взрослых: где дома хранятся важные фото и документы? Есть ли у них копия на другом диске или в облаке? Объясни им правило 3-2-1.</li>
+        <li><b>Игры.</b> Пройди все четыре игры урока ещё раз и подними результат в рейтинге.</li>
+      </ol>
+      <p class="muted">В ДЗ к этому уроку есть и вопросы по уроку 9 «Что такое ОС».</p>
+      <div data-homework="hw-10"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap"><a href="09.html">← Урок 9</a> · <a href="../index.html">Все уроки</a> · <a href="../glossary.html">Словарик</a> · <a href="../notes/10.html">Конспект</a></div>
+  </footer>
+
+  <script src="../assets/js/course.js"></script>
+  <script src="../assets/js/forms.js"></script>
+  <script src="../assets/js/pixel.js"></script>
+  <script src="../assets/js/sprites-hd.js"></script>
+  <script src="../assets/js/sprites-s3.js"></script>
+  <script src="../assets/js/sprites-s3b.js"></script>
+  <script src="../assets/js/story.js"></script>
+  <script src="../assets/js/students.js"></script>
+  <script src="../assets/js/content/story10.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/lesson.js"></script>
+  <script src="../assets/js/glossary.js"></script>
+  <script src="../assets/js/leaderboard-config.js"></script>
+  <script src="../assets/js/leaderboard.js"></script>
+  <script src="../assets/js/games/engine.js"></script>
+  <script src="../assets/js/games/types.js"></script>
+  <script src="../assets/js/games/arena.js"></script>
+  <script src="../assets/js/games/arena-os.js"></script>
+  <script src="../assets/js/games/arena-battle.js"></script>
+  <script src="../assets/js/games/arena-files.js"></script>
+  <script src="../assets/js/content/lesson10.js"></script>
+  <script src="../assets/js/files-widgets.js"></script>
+</body>
+</html>

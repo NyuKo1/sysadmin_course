@@ -55,6 +55,9 @@
 //   mood:  frozen (иней по краям), core (голубое сияние ядра)
 //   fx:    shock:<герой|x> (ударная волна), freeze (кадр замерзает), scan (луч сканера сверху вниз),
 //          bolt:<герой|x> (молния), warp (полёт сквозь линии скорости), sparks:<герой|x> (искры)
+//   Урок 10: bg files (зал файлового дерева C:\ с ветками-папками; варианты shred: Удалятор жуёт файлы,
+//            mask: файлы-подделки), term (мир командной строки: зелёный текст, мигающий курсор; варианты red: тревога,
+//            ok: всё спасено)
 //
 // Сцена живёт в логических пикселях: ширина всегда 320, видимая высота 180 (1u = ширина / 320).
 // Фон, герои и тени масштабируются вместе. Пузыри реплик живут в настоящих пикселях,
@@ -86,7 +89,7 @@
     glitch: { from: 5, to: 8, eyes: "ry", fur: "v" },
   };
   // Линия земли (логические пиксели от верха кадра 0..180) для каждого фона.
-  const GROUND = { street: 168, tower: 164, servers: 166, ram: 168, warehouse: 166, monitor: 172, boot: 172, lab: 168, kernel: 166, desktop: 166, cpu: 166 };
+  const GROUND = { street: 168, tower: 164, servers: 166, ram: 168, warehouse: 166, monitor: 172, boot: 172, lab: 168, kernel: 166, desktop: 166, cpu: 166, files: 166, term: 166 };
 
   function store(k, v) {
     try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
@@ -302,6 +305,10 @@
       kvant: (() => { let t = 0; return () => { t ^= 1; tone(t ? 1900 : 1500, 0.025, "square", 0.025, 0, 0, 4000); }; })(),
       visyak: () => tone(260 + Math.random() * 40, 0.12, "sine", 0.05, 120, 0, 1200),
       zombie: () => tone(110 + Math.random() * 40, 0.08, "sawtooth", 0.04, 80, 0, 600),
+      // Урок 10: Консоль (клацанье клавиш), Маскировщик (хитрый, с подъёмом), Удалятор (скрежет шредера)
+      konsol: () => { tone(1700 + Math.random() * 500, 0.015, "square", 0.03, 0, 0, 5000); hiss(0.015, "highpass", 3000, 0, 0.03, 0, true); },
+      maska: () => tone(380 + Math.random() * 80, 0.07, "triangle", 0.045, 620, 0, 2000),
+      udal: () => { tone(70 + Math.random() * 30, 0.07, "sawtooth", 0.06, 0, 0, 500); hiss(0.05, "bandpass", 1400, 0, 0.06, 0, true); },
     };
     return {
       unlock,
@@ -891,6 +898,69 @@
       // пол
       s += R(0, gy, W, H - gy, "#0a1410") + R(0, gy, W, 1, rush ? "#ff6b6b" : "#5cf29a");
       for (let x = 0; x < W; x += 16) s += R(x, gy + 4, 8, 2, rush ? "#5a2018" : "#164a36");
+      return s;
+    },
+  });
+
+
+  // ---------- Урок 10: файловое дерево и командная строка ----------
+  Object.assign(BG, {
+    // Зал файлового дерева: корень C:\ внизу, ветки-папки вверх, на ветках файлы-листочки.
+    // Варианты: shred (Удалятор: красная тревога, файлы рвутся), mask (среди файлов подделки с масками)
+    files(v) {
+      const rand = rng(31), shred = v === "shred", mask = v === "mask", gy = 166;
+      let s = R(0, TOP, W, H - TOP, shred ? "#16070b" : "#0a1224") + R(0, TOP, W, H - TOP, pat("glow", shred ? "#5a1020" : "#1d3a6a"));
+      for (let i = 0; i < 50; i++) s += R(fl(rand() * W), fl(TOP + rand() * (gy - TOP)), 1, 1, "#4a6aa0", rand() < 0.3 ? anim(rand, "st-blink-slow", 1.5, 3) : "");
+      // стволы и ветки
+      const br = shred ? "#7a3040" : "#3a6ea8", hi = shred ? "#ff6b6b" : "#7fb6ff";
+      s += R(156, 40, 8, gy - 40, br) + R(157, 40, 2, gy - 40, hi);
+      const branches = [[160, 120, 70, 100], [160, 120, 250, 96], [160, 86, 96, 60], [160, 86, 226, 58], [160, 56, 160, 26], [70, 100, 34, 80], [250, 96, 292, 78]];
+      branches.forEach(([x0, y0, x1, y1]) => { s += `<path d="M${x0} ${y0} Q${(x0 + x1) / 2} ${y0 - 4} ${x1} ${y1}" stroke="${br}" stroke-width="4" fill="none"/>`; });
+      // папки на ветках
+      const folders = [[70, 100, "Users"], [250, 96, "Windows"], [96, 60, "Документы"], [226, 58, "System32"], [160, 26, "Игры"], [34, 80, "Музыка"], [292, 78, "Temp"]];
+      folders.forEach(([x, y, t], i) => {
+        const c = ["#ffcc4d", "#ffb020", "#ffd76a"][i % 3];
+        s += `<g class="st-bob" style="animation-delay:${(i * 0.37).toFixed(2)}s">` + R(x - 11, y - 9, 9, 3, c) + R(x - 11, y - 7, 22, 14, c) + R(x - 11, y - 3, 22, 10, "#e8a317") + T(x - t.length * 1.6, y + 15, t, 5, "#e6eefb") + "</g>";
+      });
+      // файлы-листочки
+      for (let i = 0; i < 16; i++) {
+        const x = fl(20 + rand() * 280), y = fl(14 + rand() * 110);
+        const fake = mask && i % 4 === 0;
+        s += `<g class="st-blink-slow" style="animation-delay:${(rand() * 3).toFixed(2)}s">` + R(x, y, 6, 8, fake ? "#c58bff" : "#f3f6f9") + R(x + 1, y + 2, 4, 1, "#9aa8bd") + R(x + 1, y + 4, 4, 1, "#9aa8bd") + (fake ? R(x, y + 1, 6, 2, "#1b1d26") : "") + "</g>";
+      }
+      if (shred) for (let i = 0; i < 24; i++) s += R(fl(rand() * W), fl(TOP + rand() * 300), 1, fl(3 + rand() * 5), "#f8fafc", anim(rand, "st-rain", 1.5, 3.5));
+      // корень C:\
+      s += R(126, gy - 14, 68, 14, shred ? "#3a0f18" : "#13285c") + R(126, gy - 14, 68, 2, hi) + T(140, gy - 4, "C:\\", 9, shred ? "#ff8a8a" : "#ffe066", 'font-weight="700"');
+      s += R(0, gy, W, H - gy, shred ? "#12060a" : "#08101f") + R(0, gy, W, 2, hi);
+      for (let x = 2; x < W; x += 18) s += R(x, gy + 5, 10, 2, shred ? "#3a0f18" : "#142a50");
+      return s;
+    },
+
+    // Мир командной строки: чёрный экран, зелёные строки текста, мигающий курсор.
+    // Варианты: red (тревога: del *.*), ok (всё спасено, зелёное сияние)
+    term(v) {
+      const rand = rng(41), red = v === "red", ok = v === "ok", gy = 166;
+      const fg = red ? "#ff6b6b" : "#5cff8a", dim = red ? "#5a1a1a" : "#14502a";
+      let s = R(0, TOP, W, H - TOP, red ? "#0e0404" : "#030a05") + R(0, TOP, W, H - TOP, pat("glow", red ? "#3a0a0a" : ok ? "#0f5a2a" : "#0a3a1a"));
+      // столбцы падающих символов
+      for (let c = 0; c < 18; c++) {
+        const x = 6 + c * 18;
+        let col = "";
+        for (let k = 0; k < 9; k++) col += T(x, TOP + 30 + k * 30, "01<>\\/:*?.".charAt(fl(rand() * 10)), 7, dim);
+        s += `<g class="st-rain" style="animation-duration:${(5 + rand() * 6).toFixed(1)}s;animation-delay:-${(rand() * 6).toFixed(1)}s">${col}</g>`;
+      }
+      // окно консоли
+      s += R(36, 14, 248, 112, "#000000", 'opacity=".75"') + R(36, 14, 248, 9, red ? "#7a1a1a" : "#1d3a2a") + T(40, 21, red ? "Командная строка — ТРЕВОГА" : "Командная строка", 6, "#e6fff0");
+      const lines = red
+        ? ["C:\\Users\\Бит> del /s *.*", "Удаляется: Documents\\реферат.docx", "Удаляется: Pictures\\море.jpg", "Удаляется: AppData\\saves\\мир1.sav", "!!! ОСТАНОВИ УДАЛЯТОРА !!!"]
+        : ok
+          ? ["C:\\Users\\Бит> copy *.docx D:\\Бэкап", "        5 файлов скопировано.", "C:\\Users\\Бит> dir D:\\Бэкап", "   реферат.docx   доклад.docx ...", "C:\\Users\\Бит> echo Ура!"]
+          : ["Microsoft Windows [Version 10.0]", "C:\\Users\\Бит> cd Documents", "C:\\Users\\Бит\\Documents> dir", "  12.11  реферат.docx  24 576", "C:\\Users\\Бит\\Documents> _"];
+      lines.forEach((l, i) => { s += T(42, 36 + i * 15, l, 7, i === 4 && red ? "#ffe066" : fg, i === 4 ? 'class="st-blink-slow"' : ""); });
+      s += R(42 + (red ? 150 : ok ? 110 : 160), 112, 6, 2, fg, 'class="st-blink"');
+      s += R(0, TOP, W, H - TOP, pat("scan", "#000000"), 'opacity=".35"');
+      s += R(0, gy, W, H - gy, "#020604") + R(0, gy, W, 1, fg);
+      for (let x = 0; x < W; x += 12) s += R(x, gy + 4, 7, 2, dim);
       return s;
     },
   });

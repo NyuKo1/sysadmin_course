@@ -15,6 +15,7 @@
 //   { type: "impostor", rounds: [{ say, why, mates: [{ name, icon, path, pub, fake, why }] }] }
 //       проверь паспорта процессов и выгони подделку.
 //   { type: "taskmgr", task, tasks, count, shuffle }  движок Диспетчера задач из arena-os.js
+//   { type: "embed", kind: "terminal"|"pathquest", intro, task, ...поля уровня этого движка }  (урок 10)
 //   { type: "combo", intro, task, steps: [...], decoys: [...], why, super, after }
 //       нажми кнопки в правильном порядке: суперудар.
 (function () {
@@ -479,6 +480,8 @@
     impostor(ph) { ph.deck = (ph.shuffle === false ? ph.rounds : shuffle(ph.rounds)).slice(0, ph.count || ph.rounds.length); ph.units = ph.deck.length * 2; return ph; },
     taskmgr(ph) { ph.units = (ph.count || ph.tasks.length) * 2; return ph; },
     combo(ph) { ph.units = 3; return ph; },
+    // любой движок арены внутри битвы (урок 10: terminal, pathquest)
+    embed(ph) { const k = A.kinds[ph.kind]; ph.units = k && k.units ? Math.max(1, k.units(ph)) : 4; return ph; },
   };
 
   // ============================================================
@@ -917,6 +920,26 @@
       proxy.done = () => { if (inst && inst.destroy) inst.destroy(); res(); };
       const sub = Object.assign({}, ph, { easy: B.easy });
       inst = A.kinds.taskmgr.mount(P.querySelector("[data-tm]"), sub, proxy, B.api.cfg);
+      B.onDestroy(() => inst && inst.destroy && inst.destroy());
+    });
+  };
+
+  // ---------- любой движок внутри битвы ----------
+  RUN.embed = async function (B, ph) {
+    if (ph.intro) await B.talk("ally", ph.intro, { btn: ph.btn || "Начали" });
+    if (B.dead) return;
+    const P = B.setPanel(`${ph.task ? `<p class="ob-task"><span>${ph.task}</span></p>` : ""}<div data-emb></div>`, "emb");
+    await new Promise((res) => {
+      const proxy = Object.create(B.api);
+      const from = () => P.querySelector(".tx-win, .pq-room, [data-emb]");
+      proxy.hit = (pts) => { const g = B.api.hit(pts); B.bolt(from(), "#5cff8a").then(() => { if (!B.dead) B.hurtFoe(1); }); return g; };
+      proxy.miss = (why, o) => { if (o && o.noLife) B.talk("ally", why, { tone: "info", btn: "Понятно" }); else B.foeAttack(why, o); };
+      proxy.info = () => {};
+      proxy.pace = (text, go) => { B.heroAttack(0, {}).then(() => B.talk("ally", text, { tone: "ok" })).then(go); };
+      let inst = null;
+      proxy.done = () => { if (inst && inst.destroy) inst.destroy(); res(); };
+      const sub = Object.assign({}, ph, { easy: B.easy });
+      inst = A.kinds[ph.kind].mount(P.querySelector("[data-emb]"), sub, proxy, B.api.cfg);
       B.onDestroy(() => inst && inst.destroy && inst.destroy());
     });
   };

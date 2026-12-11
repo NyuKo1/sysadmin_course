@@ -31,7 +31,7 @@
 
     <div data-locked>
       <nav class="ks-tabs" aria-label="Уроки">
-        <a href="#l1">Урок 1</a><a href="#l2">Урок 2</a><a href="#l3">Урок 3</a><a href="#l4">Урок 4</a><a href="#l5">Урок 5</a><a href="#l6">Урок 6</a><a href="#l7">Урок 7</a><a href="#l8">Урок 8</a><a href="#l9">Урок 9</a>
+        <a href="#l1">Урок 1</a><a href="#l2">Урок 2</a><a href="#l3">Урок 3</a><a href="#l4">Урок 4</a><a href="#l5">Урок 5</a><a href="#l6">Урок 6</a><a href="#l7">Урок 7</a><a href="#l8">Урок 8</a><a href="#l9">Урок 9</a><a href="#l10">Урок 10</a>
       </nav>
 
       <div class="panel ks-parents">
@@ -1213,6 +1213,221 @@
           </ul>
         </div>
       </section>
+
+      <!-- ===================== Урок 10 ===================== -->
+      <section class="konspekt" id="l10">
+        <div class="ks-head"><span class="block-label">Урок 10 · Месяц 3</span><button class="btn ghost" type="button" data-ks-print="l10">Распечатать</button></div>
+        <h2>Файлы, пути, командная строка</h2>
+        <p class="ks-why"><b>Зачем:</b> чтобы всегда находить свои файлы, не попадаться на вирусы с «картинками» и «ответами», уметь управлять компьютером командами, как настоящий сисадмин, и никогда не терять важное.</p>
+        <h3>Коротко</h3>
+        <ul>
+          <li><b>Файл</b> это именованный кусок данных на диске: фото, песня, реферат, программа. У файла есть имя, расширение, размер, даты, место (путь) и атрибуты. Всё это видно: правой кнопкой по файлу → «Свойства».</li>
+          <li><b>Расширение</b> это буквы после последней точки в имени: <span class="mono">.jpg</span>, <span class="mono">.mp3</span>, <span class="mono">.docx</span>, <span class="mono">.exe</span>. По нему Windows решает, какой программой открыть файл. Если поменять расширение в имени, содержимое не изменится: внутри те же байты.</li>
+          <li>Windows по умолчанию <b>прячет расширения</b>. Вирус <span class="mono">котик.jpg.exe</span> выглядит как «котик.jpg», а на самом деле это программа. Первое правило: включить показ расширений (Проводник → «Вид» → «Расширения имён файлов»).</li>
+          <li>Папки вложены друг в друга и образуют <b>дерево</b> с корнем <span class="mono">C:\</span>. Всё личное живёт в <span class="mono">C:\Users\Имя</span>: Desktop, Documents, Downloads, Pictures, Music, Videos и скрытая AppData.</li>
+          <li><b>Путь</b> это адрес файла: <span class="mono">C:\Users\Бит\Documents\реферат.docx</span>. Полный путь начинается с диска и работает откуда угодно. Относительный считается от текущей папки, а <span class="mono">..</span> значит «на папку выше».</li>
+          <li><b>Командная строка</b> (Win + R → <span class="mono">cmd</span>) управляет компьютером текстом. Главные команды: <span class="mono">dir</span>, <span class="mono">cd</span>, <span class="mono">mkdir</span>, <span class="mono">type</span>, <span class="mono">copy</span>, <span class="mono">move</span>, <span class="mono">ren</span>, <span class="mono">del</span>, <span class="mono">tree</span>, <span class="mono">cls</span>, <span class="mono">help</span>.</li>
+          <li><span class="mono">del</span> и Shift + Delete удаляют <b>мимо Корзины</b>. Перед удалением всегда смотрим <span class="mono">dir</span> с той же маской. Важное храним по правилу бэкапа <b>3-2-1</b>.</li>
+        </ul>
+
+        <h3>Что прошли на уроке</h3>
+        <div class="ks-topic">
+          <h4>1. Что такое файл</h4>
+          <p>Вспомним урок 7: диск разбит на маленькие ячейки, а файловая система (NTFS) ведёт журнал, где что лежит. Файл это одна запись в этом журнале. Для диска любой файл это просто нули и единицы, байты. Понимают, что внутри, только программы.</p>
+          <p>Что есть у файла:</p>
+          <ul>
+            <li><b>Имя</b> из двух частей: собственно имя и расширение. <span class="mono">море.jpg</span>: «море» имя, «.jpg» расширение.</li>
+            <li><b>Размер</b> в байтах, килобайтах, мегабайтах. Фото с телефона весит 2–5 МБ, песня 3–10 МБ, фильм 1–4 ГБ, текстовый файл с одной строкой несколько байт.</li>
+            <li><b>Даты</b>: создан, изменён, открыт.</li>
+            <li><b>Место</b>: в какой папке он лежит, его путь.</li>
+            <li><b>Атрибуты</b>: «Только чтение» (нельзя случайно изменить) и «Скрытый» (не показывается в Проводнике).</li>
+          </ul>
+          <p><b>Попробуйте:</b> нажмите правой кнопкой на любую фотографию → «Свойства». Найдите «Тип файла», «Расположение», «Размер», «Создан». Почему «Размер» и «На диске» немного отличаются? Потому что файл занимает целые ячейки-кластеры, и последняя заполнена не до конца.</p>
+        </div>
+        <div class="ks-topic">
+          <h4>2. Расширения: какой программой откроется</h4>
+          <div class="table-wrap"><table class="tbl">
+            <tr><th>Что это</th><th>Расширения</th><th>Чем открывается</th></tr>
+            <tr><td>Картинки</td><td class="mono">.jpg .png .gif .bmp .webp</td><td>Фотографии, Paint, браузер</td></tr>
+            <tr><td>Музыка и звук</td><td class="mono">.mp3 .wav .flac .ogg</td><td>Медиаплеер, VLC</td></tr>
+            <tr><td>Видео</td><td class="mono">.mp4 .mkv .avi .mov</td><td>Кино и ТВ, VLC</td></tr>
+            <tr><td>Документы</td><td class="mono">.txt .docx .pdf .xlsx .pptx</td><td>Блокнот, Word, браузер, Excel, PowerPoint</td></tr>
+            <tr><td>Архивы</td><td class="mono">.zip .rar .7z</td><td>Проводник (zip), 7-Zip</td></tr>
+            <tr><td><b>Программы и сценарии</b></td><td class="mono">.exe .msi .bat .cmd .scr .js .vbs</td><td><b>Запускаются сами</b> и могут делать что угодно</td></tr>
+            <tr><td>Системные</td><td class="mono">.dll .sys .ini .log .tmp</td><td>Библиотеки, драйверы, настройки, журналы, временные файлы</td></tr>
+          </table></div>
+          <p>То, какая программа открывает какое расширение, называется <b>сопоставление файлов</b>. Поменять: правой кнопкой → «Открыть с помощью» → «Выбрать другое приложение» → галочка «Всегда использовать это приложение».</p>
+          <p><b>Расширение это только подпись.</b> Если переименовать <span class="mono">кот.jpg</span> в <span class="mono">кот.mp3</span>, песней картинка не станет: плеер скажет «файл повреждён». Вернёте .jpg, и картинка снова откроется.</p>
+        </div>
+        <div class="ks-topic">
+          <h4>3. Маскировщик: двойное расширение</h4>
+          <p>Windows не показывает расширения «известных» типов. Поэтому файл <span class="mono">котик.jpg.exe</span> в Проводнике выглядит как «котик.jpg». Но считается только <b>последнее</b> расширение, и это <span class="mono">.exe</span>, программа. Человек думает, что открывает картинку, и запускает вирус. Так же маскируют «ответы_контрольная.pdf.exe», «бесплатные_робуксы.txt.scr», «видео.mp4.bat».</p>
+          <p><b>Как защититься:</b></p>
+          <ol>
+            <li>Включить показ расширений. Windows 10: Проводник (Win + E) → вкладка «Вид» → «Расширения имён файлов». Windows 11: «Вид» → «Показать» → «Расширения имён файлов».</li>
+            <li>Не верить значку: программа может нарисовать себе значок картинки или папки.</li>
+            <li>Проверять в «Свойствах» строку «Тип файла». «Приложение (.exe)» значит программа.</li>
+            <li>Не запускать незнакомые .exe, .scr, .bat, .js, .vbs из почты, мессенджеров, с флешек и «бесплатных» сайтов.</li>
+          </ol>
+        </div>
+        <div class="ks-topic">
+          <h4>4. Правила имён</h4>
+          <ul>
+            <li>Нельзя символы <span class="mono">\ / : * ? " &lt; &gt; |</span>: у них особая роль в путях и командах.</li>
+            <li>Windows не различает большие и маленькие буквы: <span class="mono">Фото.JPG</span> и <span class="mono">фото.jpg</span> один файл. Linux и Android различают.</li>
+            <li>Нельзя имена <span class="mono">CON</span>, <span class="mono">PRN</span>, <span class="mono">AUX</span>, <span class="mono">NUL</span>, <span class="mono">COM1</span>, <span class="mono">LPT1</span>: это старые имена устройств.</li>
+            <li>Имя до 255 символов, путь целиком обычно до 260.</li>
+            <li><b>Ярлык</b> (.lnk, значок со стрелкой) только указывает на настоящий файл. Удалили ярлык, а программа осталась. Перенесли ярлык на флешку, и на другом компьютере он не откроет ничего.</li>
+          </ul>
+        </div>
+        <div class="ks-topic">
+          <h4>5. Папки и дерево</h4>
+          <p>Папки вложены друг в друга, как матрёшки. Если нарисовать, получится перевёрнутое дерево: наверху <b>корень диска</b> <span class="mono">C:\</span>, ниже папки, на концах файлы.</p>
+          <pre class="mono ks-pre">C:\
+├── Program Files      ← установленные программы (не трогаем)
+├── Windows            ← сама Windows (не трогаем)
+│   └── System32       ← системные программы и драйверы
+└── Users              ← домашние папки пользователей
+    └── Бит            ← домашняя папка Бита
+        ├── Desktop    ← Рабочий стол
+        ├── Documents  ← Документы
+        │   ├── реферат.docx
+        │   └── Школа
+        │       └── история.docx
+        ├── Downloads  ← Загрузки
+        ├── Music, Pictures, Videos
+        └── AppData    ← скрытая: настройки и сохранения игр</pre>
+          <p>Проводник пишет названия по-русски («Документы», «Загрузки»), но настоящие имена папок английские: Documents, Downloads. Их видно в пути и в командной строке.</p>
+          <p><b>Скрытые папки</b> (например, AppData) Проводник не показывает, чтобы их случайно не сломали. Увидеть: «Вид» → галочка «Скрытые элементы». В AppData игры хранят сохранения: например, Minecraft живёт в <span class="mono">AppData\Roaming\.minecraft</span>.</p>
+        </div>
+        <div class="ks-topic">
+          <h4>6. Пути: полный и относительный</h4>
+          <p><b>Полный путь</b> это адрес от корня диска: <span class="mono">C:\Users\Бит\Documents\Школа\история.docx</span>. Читаем: диск C → папка Users → Бит → Documents → Школа → файл история.docx. Части разделяет обратная косая черта <span class="mono">\</span>. Полный путь работает откуда угодно, как полный почтовый адрес.</p>
+          <p><b>Относительный путь</b> считается от папки, где ты сейчас. Как объяснить дорогу: «через дорогу и налево».</p>
+          <div class="table-wrap"><table class="tbl">
+            <tr><th>Я стою в</th><th>Путь</th><th>Куда попаду</th></tr>
+            <tr><td class="mono">C:\Users\Бит\Documents</td><td class="mono">Школа\история.docx</td><td class="mono">C:\Users\Бит\Documents\Школа\история.docx</td></tr>
+            <tr><td class="mono">C:\Users\Бит\Documents</td><td class="mono">..</td><td class="mono">C:\Users\Бит</td></tr>
+            <tr><td class="mono">C:\Users\Бит\Documents</td><td class="mono">..\Music\трек.mp3</td><td class="mono">C:\Users\Бит\Music\трек.mp3</td></tr>
+            <tr><td class="mono">C:\Users\Бит\Documents\Школа</td><td class="mono">..\..\Pictures</td><td class="mono">C:\Users\Бит\Pictures</td></tr>
+          </table></div>
+          <p><span class="mono">..</span> (две точки) значит «папка на уровень выше», <span class="mono">.</span> (одна точка) «эта же папка». В Linux, macOS, Android и в адресах сайтов разделитель прямая черта: <span class="mono">/home/bit/Documents</span>.</p>
+          <p><b>Попробуйте в Проводнике:</b></p>
+          <ul>
+            <li>Нажмите в пустое место адресной строки: вместо «Этот компьютер › Документы» появится настоящий путь.</li>
+            <li>Зажмите Shift, нажмите правой кнопкой на файл → «Копировать как путь», вставьте в Блокнот.</li>
+            <li>Вставьте <span class="mono">%TEMP%</span> в адресную строку и нажмите Enter: откроется папка временных файлов.</li>
+          </ul>
+        </div>
+        <div class="ks-topic">
+          <h4>7. Командная строка</h4>
+          <p>Это способ управлять компьютером текстом: пишешь команду, нажимаешь Enter, читаешь ответ. Зачем, если есть мышка?</p>
+          <ul>
+            <li>Многие серверы работают без экрана.</li>
+            <li>Командами работать быстрее и точнее.</li>
+            <li>Команды можно записать в файл-сценарий и запускать автоматически.</li>
+            <li>Когда Windows сломалась, в среде восстановления есть только командная строка.</li>
+          </ul>
+          <p><b>Как открыть:</b> Win + R → напечатать <span class="mono">cmd</span> → Enter. Или Пуск → «Командная строка». Или в Проводнике напечатать <span class="mono">cmd</span> в адресной строке: откроется прямо в этой папке.</p>
+          <p>Строчка перед курсором называется <b>приглашение</b>: <span class="mono">C:\Users\Бит&gt;</span>. Это текущая папка: «я стою здесь».</p>
+          <div class="table-wrap"><table class="tbl">
+            <tr><th>Команда</th><th>Что делает</th><th>Пример</th></tr>
+            <tr><td class="mono">help</td><td>Список команд. <span class="mono">команда /?</span> справка по одной</td><td class="mono">copy /?</td></tr>
+            <tr><td class="mono">dir</td><td>Что лежит в папке. <span class="mono">/a</span> показывает и скрытое</td><td class="mono">dir<br>dir /a<br>dir *.jpg</td></tr>
+            <tr><td class="mono">cd</td><td>Перейти в папку. <span class="mono">cd ..</span> вверх, <span class="mono">cd \</span> в корень</td><td class="mono">cd Documents</td></tr>
+            <tr><td class="mono">D:</td><td>Перейти на диск D</td><td class="mono">D:</td></tr>
+            <tr><td class="mono">mkdir</td><td>Создать папку</td><td class="mono">mkdir Проекты</td></tr>
+            <tr><td class="mono">type</td><td>Показать текст файла</td><td class="mono">type план.txt</td></tr>
+            <tr><td class="mono">echo</td><td>Вывести текст; <span class="mono">&gt;</span> записать в файл, <span class="mono">&gt;&gt;</span> дописать</td><td class="mono">echo Привет &gt; a.txt</td></tr>
+            <tr><td class="mono">copy</td><td>Скопировать (оригинал остаётся)</td><td class="mono">copy реферат.docx D:\Бэкап</td></tr>
+            <tr><td class="mono">move</td><td>Переместить (оригинал исчезает)</td><td class="mono">move мем.png ..\Pictures</td></tr>
+            <tr><td class="mono">ren</td><td>Переименовать</td><td class="mono">ren черновик.txt финал.txt</td></tr>
+            <tr><td class="mono">del</td><td>Удалить файл <b>мимо Корзины</b></td><td class="mono">del старый.txt</td></tr>
+            <tr><td class="mono">rmdir (rd)</td><td>Удалить пустую папку</td><td class="mono">rd Пустая</td></tr>
+            <tr><td class="mono">tree</td><td>Нарисовать дерево папок, <span class="mono">/f</span> с файлами</td><td class="mono">tree /f</td></tr>
+            <tr><td class="mono">cls</td><td>Очистить экран</td><td class="mono">cls</td></tr>
+          </table></div>
+          <p><b>Лайфхаки:</b> Tab дописывает имя папки или файла; стрелка вверх повторяет прошлую команду; имя с пробелами пишем в кавычках: <span class="mono">cd "Program Files"</span>. Ошибка «не является внутренней или внешней командой» значит опечатку в команде, «Системе не удается найти указанный путь» опечатку в пути.</p>
+          <p><b>Пример сеанса</b> (то, что печатает человек, после знака &gt;):</p>
+          <pre class="mono ks-pre">C:\Users\Бит&gt;cd Documents
+C:\Users\Бит\Documents&gt;mkdir Урок10
+C:\Users\Бит\Documents&gt;echo Я умею командную строку &gt; Урок10\я.txt
+C:\Users\Бит\Documents&gt;type Урок10\я.txt
+Я умею командную строку
+C:\Users\Бит\Documents&gt;cd ..
+C:\Users\Бит&gt;</pre>
+        </div>
+        <div class="ks-topic">
+          <h4>8. Маски, Корзина и бэкап</h4>
+          <p><b>Маски</b> выбирают сразу много файлов: <span class="mono">*</span> значит «любые символы», <span class="mono">?</span> «ровно один символ». <span class="mono">*.jpg</span> все картинки JPG, <span class="mono">отчёт*</span> всё, что начинается на «отчёт», <span class="mono">*.*</span> вообще все файлы в папке.</p>
+          <div class="table-wrap"><table class="tbl">
+            <tr><th>Как удалили</th><th>Куда</th><th>Можно вернуть?</th></tr>
+            <tr><td>Delete в Проводнике</td><td>В Корзину</td><td>Да: Корзина → правой кнопкой → «Восстановить»</td></tr>
+            <tr><td>Shift + Delete</td><td>Мимо Корзины</td><td>Почти никогда</td></tr>
+            <tr><td><span class="mono">del</span>, <span class="mono">rd /s</span> в командной строке</td><td>Мимо Корзины</td><td>Почти никогда</td></tr>
+          </table></div>
+          <p><b>Правило сисадмина:</b></p>
+          <ul>
+            <li>Сначала <span class="mono">dir *.tmp</span>, читаем список, и только потом <span class="mono">del *.tmp</span>.</li>
+            <li>Проверяем приглашение: в той ли мы папке?</li>
+            <li>Один файл удаляем по точному имени.</li>
+          </ul>
+          <p><b>Бэкап 3-2-1:</b> 3 копии важного, на 2 разных носителях (компьютер и внешний диск или флешка), 1 копия в другом месте (облако или у родственников). Тогда не страшны ни вирус, ни сгоревший диск, ни случайный <span class="mono">del</span>.</p>
+        </div>
+
+        <h3>Слова урока</h3>
+        <div class="panel" data-glossary-lesson="10"></div>
+
+        <h3>Попробуйте вместе</h3>
+        <ol>
+          <li>Включите в Проводнике показ расширений и скрытых элементов. Посмотрите в «Загрузках»: какие расширения встречаются чаще всего? Есть ли .exe?</li>
+          <li>Найдите свою любимую фотографию, откройте «Свойства» и прочитайте путь (строка «Расположение»). Сколько в нём папок?</li>
+          <li>Откройте командную строку (Win + R → cmd) и выполните: <span class="mono">whoami</span>, <span class="mono">dir</span>, <span class="mono">cd Pictures</span>, <span class="mono">dir</span>, <span class="mono">cd ..</span>, <span class="mono">tree Documents</span>.</li>
+          <li>Создайте в Documents папку Урок10 и в ней файл командой echo (пример сеанса выше). Найдите этот файл мышкой в Проводнике и откройте двойным щелчком.</li>
+          <li>Удалите этот файл мышкой и восстановите из Корзины. Объясните взрослому, почему с командой del так бы не получилось.</li>
+          <li>Обсудите семейный бэкап: где лежат важные фото? Есть ли вторая копия?</li>
+        </ol>
+
+        <h3>Вопросы для проверки</h3>
+        <details class="ks-q"><summary>Что такое расширение файла и зачем оно?</summary><p>Буквы после последней точки в имени. По расширению Windows решает, какой программой открыть файл: .txt Блокнотом, .jpg Фотографиями.</p></details>
+        <details class="ks-q"><summary>Файл называется «котик.jpg.exe». Картинка это или программа?</summary><p>Программа: считается последнее расширение, .exe. Скорее всего вирус, который маскируется под картинку. Открывать нельзя.</p></details>
+        <details class="ks-q"><summary>Как включить показ расширений?</summary><p>Проводник (Win + E) → «Вид» → галочка «Расширения имён файлов».</p></details>
+        <details class="ks-q"><summary>Если переименовать фото.jpg в фото.mp3, станет ли оно песней?</summary><p>Нет. Расширение только подпись, а внутри та же картинка. Плеер скажет, что файл повреждён.</p></details>
+        <details class="ks-q"><summary>Что такое полный путь? Приведи пример.</summary><p>Адрес файла от корня диска через \: C:\Users\Бит\Documents\реферат.docx.</p></details>
+        <details class="ks-q"><summary>Ты в C:\Users\Бит\Documents. Куда ведёт ..\Music?</summary><p>В C:\Users\Бит\Music: «..» поднимает в папку Бит, оттуда заходим в Music.</p></details>
+        <details class="ks-q"><summary>Где лежат личные файлы пользователя и как называется скрытая папка с настройками программ?</summary><p>В C:\Users\Имя (Desktop, Documents, Downloads, Pictures…). Скрытая папка с настройками и сохранениями называется AppData.</p></details>
+        <details class="ks-q"><summary>Как открыть командную строку?</summary><p>Win + R → cmd → Enter. Или Пуск → «Командная строка», или набрать cmd в адресной строке Проводника.</p></details>
+        <details class="ks-q"><summary>Какая команда показывает содержимое папки, а какая переходит в другую папку?</summary><p>dir показывает, cd переходит. cd .. поднимает на уровень выше.</p></details>
+        <details class="ks-q"><summary>Чем copy отличается от move?</summary><p>copy делает копию, оригинал остаётся на месте. move переносит: на старом месте файла больше нет.</p></details>
+        <details class="ks-q"><summary>Что сделает команда del *.*? Почему она опасна?</summary><p>Удалит все файлы в текущей папке, и не в Корзину, а насовсем. Перед del нужно проверить папку и выполнить dir с той же маской.</p></details>
+        <details class="ks-q"><summary>Что такое правило бэкапа 3-2-1?</summary><p>3 копии важных файлов, на 2 разных носителях, и 1 копия в другом месте (облако или другой дом).</p></details>
+        <p class="muted">Урок на сайте: <a href="../lessons/10.html">lessons/10.html</a>. Там есть песочница командной строки: в ней можно пробовать любые команды, ничего не сломается.</p>
+
+        <h3>Доп материалы</h3>
+        <div class="ks-more">
+          <h4>Попробовать на компьютере</h4>
+          <ul>
+            <li>В песочнице на странице урока: <span class="mono">tree /f</span>, <span class="mono">dir /a</span>, <span class="mono">copy *.jpg D:\Бэкап</span>. Там можно даже <span class="mono">del *.*</span>: диск ненастоящий.</li>
+            <li>Командой <span class="mono">help</span> посмотрите все команды cmd. Найдите незнакомую и узнайте, что она делает, через <span class="mono">команда /?</span>.</li>
+            <li>Win + R → <span class="mono">%APPDATA%</span>: найдите папки знакомых игр и программ. Ничего не удаляйте!</li>
+          </ul>
+          <h4>Посмотреть</h4>
+          <ul>
+            <li>Поиск на YouTube: <i>«командная строка Windows для начинающих»</i>.</li>
+            <li>Поиск на YouTube: <i>«как включить расширения файлов Windows 10»</i>.</li>
+          </ul>
+          <h4>Почитать</h4>
+          <ul>
+            <li>Википедия: <a href="https://ru.wikipedia.org/wiki/Расширение_имени_файла" target="_blank" rel="noopener">«Расширение имени файла»</a>, <a href="https://ru.wikipedia.org/wiki/Cmd.exe" target="_blank" rel="noopener">«cmd.exe»</a>, <a href="https://ru.wikipedia.org/wiki/Путь_к_файлу" target="_blank" rel="noopener">«Путь к файлу»</a>.</li>
+          </ul>
+          <h4>Для родителей</h4>
+          <ul>
+            <li>Включите показ расширений на всех домашних компьютерах: это одна галочка и защита от целого класса вирусов.</li>
+            <li>Настройте автоматическую копию фото и документов (OneDrive, Google Диск или «История файлов» на внешний диск).</li>
+            <li>Командная строка безопасна, пока ребёнок смотрит и создаёт (dir, cd, mkdir, type). Команды del и rd пусть пробует только в своей тестовой папке и при вас.</li>
+          </ul>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -1231,10 +1446,12 @@
       if (!b) return;
       const root = document.documentElement;
       root.dataset.ksPrint = b.dataset.ksPrint;
+      const sec = document.getElementById(b.dataset.ksPrint);
+      sec.classList.add("ks-on");
       // На бумаге ответы видны сразу: открываем закрытые вопросы и потом закрываем обратно
       const closed = [...document.querySelectorAll("#" + b.dataset.ksPrint + " details:not([open])")];
       closed.forEach((d) => (d.open = true));
-      const done = () => { delete root.dataset.ksPrint; closed.forEach((d) => (d.open = false)); window.removeEventListener("afterprint", done); };
+      const done = () => { delete root.dataset.ksPrint; sec.classList.remove("ks-on"); closed.forEach((d) => (d.open = false)); window.removeEventListener("afterprint", done); };
       window.addEventListener("afterprint", done);
       window.print();
     });

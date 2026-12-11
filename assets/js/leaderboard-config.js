@@ -35,4 +35,10 @@ window.LEADERBOARD_GAMES = {
     { id: "l09-tasks", title: "Диспетчер задач" },
     { id: "l09-boss", title: "Босс" },
   ],
+  l10: [
+    { id: "l10-ext", title: "Маскировщик" },
+    { id: "l10-paths", title: "Лабиринт путей" },
+    { id: "l10-term", title: "Терминал" },
+    { id: "l10-boss", title: "Босс" },
+  ],
 };

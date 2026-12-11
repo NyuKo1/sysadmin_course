@@ -1,6 +1,6 @@
 // Офлайн-режим: сохраняем весь сайт на устройство при первом заходе.
 // При добавлении новых страниц допишите их в FILES и поднимите VERSION.
-const VERSION = "v17";
+const VERSION = "v18";
 const CACHE = "pamyatvil-" + VERSION;
 
 const FILES = [
@@ -40,6 +40,12 @@ const FILES = [
   "./assets/js/content/lesson09.js",
   "./assets/js/content/story08.js",
   "./assets/js/content/story09.js",
+  "./assets/js/content/lesson10.js",
+  "./assets/js/content/story10.js",
+  "./assets/js/games/arena-files.js",
+  "./assets/js/files-widgets.js",
+  "./assets/js/home-fx.js",
+  "./assets/js/sprites-s3b.js",
   "./assets/js/games/arena-disk.js",
   "./assets/js/games/arena-win.js",
   "./assets/js/games/arena-os.js",
@@ -92,6 +98,7 @@ const FILES = [
   "./lessons/07.html",
   "./lessons/08.html",
   "./lessons/09.html",
+  "./lessons/10.html",
   "./glossary.html",
   "./teacher/02.html",
   "./teacher/03.html",
@@ -101,6 +108,18 @@ const FILES = [
   "./teacher/07.html",
   "./teacher/08.html",
   "./teacher/09.html",
+  "./teacher/10.html",
+  "./notes.html",
+  "./notes/01.html",
+  "./notes/02.html",
+  "./notes/03.html",
+  "./notes/04.html",
+  "./notes/05.html",
+  "./notes/06.html",
+  "./notes/07.html",
+  "./notes/08.html",
+  "./notes/09.html",
+  "./notes/10.html",
   "./teacher/home.html",
   "./teacher/index.html",
   "./tools/password.html",
