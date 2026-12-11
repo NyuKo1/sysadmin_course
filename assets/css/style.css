@@ -2413,3 +2413,37 @@ ul.check li::before { content: "✓"; position: absolute; left: 4px; color: var(
 .hero-bits span { position: absolute; top: -10%; font-family: var(--mono); color: var(--led); opacity: .16; animation: hero-bit linear infinite; }
 @keyframes hero-bit { from { transform: translateY(-20px) } to { transform: translateY(420px) } }
 @media (prefers-reduced-motion: reduce) { .cast-spr, .cast-hd li.talk .cast-spr, .cast-new { animation: none; } }
+
+/* ===================== Телефоны: длинные пути и слова переносятся, а не распирают страницу ===================== */
+main p, main li, main dd, main dt, main label, main summary, main h1, main h2, main h3, main h4, .g-list, .g-mini, .bubble { overflow-wrap: anywhere; }
+main .table-wrap td, main .table-wrap th { overflow-wrap: normal; }
+.meme-files span { overflow-wrap: anywhere; }
+.fx-chip { min-height: 38px; }
+@media (max-width: 420px) { .meme-files { font-size: 12.5px; } }
+/* Узкие телефоны: шапка в одну строку */
+@media (max-width: 440px) {
+  .top .wrap { gap: 6px; }
+  .logo { font-size: 14px; gap: 6px; }
+  .logo .px, .logo [data-px] svg { width: 24px; height: 24px; }
+  .top nav { flex-wrap: nowrap; gap: 0; overflow-x: auto; scrollbar-width: none; }
+  .top nav::-webkit-scrollbar { display: none; }
+  .top nav a { font-size: 14px; padding: 6px 7px; white-space: nowrap; }
+}
+@media (max-width: 380px) { .logo { font-size: 0; } }
+/* Битвы на самых узких телефонах: враг целиком в кадре, подписи команд не вылезают */
+@media (max-width: 380px) {
+  .ob-scene { height: 190px; }
+  .ob-unit { width: 80px; height: 80px; }
+  .ob-hero { left: 4%; }
+  .ob-foe { right: 6%; transform: scale(min(var(--s, 1), 1.05)); }
+  .ob-bub { bottom: 84px; }
+  .ob-cmd { padding: 9px 8px 9px 26px; }
+  .ob-cmd::before { left: 8px; }
+  .ob-cmd b { font-size: 14px; overflow-wrap: normal; }
+  .ob-cmd small { font-size: 12.5px; }
+}
+/* Переключатели битов (урок 2) на узком экране: 8 штук в ряд без выезда за край */
+@media (max-width: 400px) {
+  .bits { grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); gap: 3px; }
+  .bit { min-width: 0; padding: 0; border-radius: 6px; }
+}
