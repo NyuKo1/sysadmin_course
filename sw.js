@@ -1,6 +1,6 @@
 // Офлайн-режим: сохраняем весь сайт на устройство при первом заходе.
 // При добавлении новых страниц допишите их в FILES и поднимите VERSION.
-const VERSION = "v21";
+const VERSION = "v22";
 const CACHE = "pamyatvil-" + VERSION;
 
 const FILES = [
@@ -115,6 +115,7 @@ const FILES = [
   "./teacher/08.html",
   "./teacher/09.html",
   "./teacher/10.html",
+  "./teacher/11.html",
   "./notes.html",
   "./notes/01.html",
   "./notes/02.html",
