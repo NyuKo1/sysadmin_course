@@ -20,7 +20,7 @@ window.COURSE = [
   { month: 3, title: "Как работают программы", district: "Драйверная улица", lessons: [
     { n: 9, title: "Что такое ОС", file: "lessons/09.html", pass: "96e8d210", secret: "+BjbJ2sY2yCeEtoeMRXbLaUk2xjXFQ==", buildPass: "7a1bf78c", buildSecret: "krZMYASFTG3MtExgf7dNUSd8S3lZu0x/", season: 3 },
     { n: 10, title: "Файлы, пути, командная строка", file: "lessons/10.html", pass: "1cf684ca", secret: "n+GX6DDjltH45pbWa+qX6krfl+k=", buildPass: "9df1f6fc", buildSecret: "3N1lrE/UZaPi12WgFdZlpRHvld/SszfeZrMLwMO1BQ==", season: 3 },
-    { n: 11, title: "Windows, Linux, macOS, Android" },
+    { n: 11, title: "Windows, Linux, macOS, Android", file: "lessons/11.html", pass: "11289346", secret: "9wMY7UQHGOedDRjvagA=", buildPass: "636da671", buildSecret: "NHC2gYNxto9vV7aP/F62ig==", season: 3 },
     { n: 12, title: "Как устроены приложения и игры" },
   ]},
   { month: 4, title: "Программирование и дизайн", district: "Пиксельный квартал", lessons: [

@@ -931,7 +931,7 @@
     const P = B.setPanel(`${ph.task ? `<p class="ob-task"><span>${ph.task}</span></p>` : ""}<div data-emb></div>`, "emb");
     await new Promise((res) => {
       const proxy = Object.create(B.api);
-      const from = () => P.querySelector(".tx-win, .pq-room, [data-emb]");
+      const from = () => P.querySelector(".tx-win, .pq-room, .od-scr, [data-emb]");
       proxy.hit = (pts) => { const g = B.api.hit(pts); B.bolt(from(), "#5cff8a").then(() => { if (!B.dead) B.hurtFoe(1); }); return g; };
       proxy.miss = (why, o) => { if (o && o.noLife) B.talk("ally", why, { tone: "info", btn: "Понятно" }); else B.foeAttack(why, o); };
       proxy.info = () => {};

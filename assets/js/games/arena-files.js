@@ -396,9 +396,12 @@
 
   // проверка цели терминала
   function goalMet(g, sh) {
-    const P = (p) => V.get(sh.root, p);
-    if (g.cwd) return lc(V.path(sh.cwd)) === lc(g.cwd);
-    if (g.ran) return sh.ran.some((r) => r.cmd === g.ran && (!g.arg || lc(r.args).includes(lc(g.arg))));
+    const P = (p) => (sh.get ? sh.get(p) : V.get(sh.root, p));
+    if (g.cwd) return sh.bash ? sh.pathOf(sh.cwd) === g.cwd : lc(V.path(sh.cwd)) === lc(g.cwd);
+    if (g.ran) return sh.ran.some((r) => r.cmd === g.ran && (!r.fail || g.any) && (!g.arg || lc(r.args).includes(lc(g.arg))) && (!g.sudo || r.sudo));
+    if (g.pkg) return !!(sh.pkgs && sh.pkgs.has(g.pkg));
+    if (g.xok) { const n = P(g.xok); return !!n && !!n.x; }
+    if (g.execd) return !!(sh.execd && sh.execd.has(g.execd));
     if (g.exists) return !!P(g.exists) && (g.isFile ? !P(g.exists).d : true);
     if (g.isDir) { const n = P(g.isDir); return !!n && n.d; }
     if (g.missing) return !P(g.missing);
@@ -420,15 +423,19 @@
     units: (L) => (L.missions || []).reduce((a, m) => a + m.goals.length, 0),
     mount(root, L, api) {
       let dead = false, mi = 0, sh = null, hist = [], hp = -1, ms = null, met = [], hintN = 0, busy = false;
+      // bash (урок 11) или cmd (урок 10)
+      const BASH = L.shell === "bash" && A.bash && A.lfs;
+      const build = BASH ? A.lfs.build : V.build, G = BASH ? A.lfs.get : V.get, PATH = BASH ? A.lfs.path : V.path, CLONE = BASH ? A.lfs.clone : V.clone;
+      const mkShell = (r, c, prev) => { const x = BASH ? A.bash(r, c, { pkgs: prev ? [...prev.pkgs] : L.pkgs }) : Shell(r, c); if (prev && BASH) { x.execd = prev.execd; x.sudoOk = prev.sudoOk; x.hist = prev.hist; } return x; };
       const timers = [];
       const later = (ms, f) => { const id = setTimeout(() => { if (!dead) f(); }, ms); timers.push(id); };
       const missions = L.missions;
-      let fsRoot = V.build(L.fs);
+      let fsRoot = build(L.fs);
       root.innerHTML = `
         <div class="tx">
           <div class="tx-mission" data-mis></div>
           <div class="tx-win">
-            <div class="tx-title"><span>▣ Командная строка</span><span class="tx-dots"><i></i><i></i><i></i></span></div>
+            <div class="tx-title"><span>${BASH ? "▣ Терминал: bit@ubuntu" : "▣ Командная строка"}</span><span class="tx-dots"><i></i><i></i><i></i></span></div>
             <div class="tx-screen" data-scr role="log" aria-live="polite"></div>
             <form class="tx-in" data-form autocomplete="off">
               <label class="tx-prompt mono" data-prompt for="tx-cmd"></label>
@@ -452,8 +459,9 @@
         while (scr.childNodes.length > 400) scr.firstChild.remove();
       }
       const scrollEnd = () => { scr.scrollTop = scr.scrollHeight; };
-      const prompt = () => V.path(sh.cwd) + ">";
-      function drawPrompt() { promptEl.innerHTML = "<bdi>" + esc(prompt()) + "</bdi>"; }
+      if (BASH) root.querySelector(".tx").classList.add("tx-bash");
+      const prompt = () => (sh.prompt ? sh.prompt() : V.path(sh.cwd) + ">");
+      function drawPrompt() { promptEl.innerHTML = "<bdi>" + (sh.promptHTML ? sh.promptHTML() : esc(prompt())) + "</bdi>"; }
 
       function drawMission() {
         const m = ms;
@@ -468,14 +476,19 @@
       function startMission(k) {
         mi = k; ms = missions[k]; met = ms.goals.map(() => false); hintN = 0;
         // без своего диска и папки миссия продолжается там, где стоит ученик
-        const keep = k > 0 && !ms.fs && !ms.cwd && sh ? V.path(sh.cwd) : null;
-        if (ms.fs) fsRoot = V.build(ms.fs);
-        const cwd = V.get(fsRoot, keep || ms.cwd || L.cwd || "C:\\Users\\Бит") || fsRoot.kids["c:"];
-        sh = Shell(fsRoot, cwd);
+        const keep = k > 0 && !ms.fs && !ms.cwd && sh ? PATH(sh.cwd) : null;
+        if (ms.fs) fsRoot = build(ms.fs);
+        const cwd = G(fsRoot, keep || ms.cwd || L.cwd || (BASH ? "/home/bit" : "C:\\Users\\Бит")) || (BASH ? fsRoot : fsRoot.kids["c:"]);
+        sh = mkShell(fsRoot, cwd, ms.fs ? null : sh);
         if (k === 0 || ms.fs) {
           scr.innerHTML = "";
-          line("Microsoft Windows [Version 10.0.19044.5737]", "dim");
-          line("(c) Корпорация Майкрософт (Microsoft Corporation). Все права защищены.", "dim");
+          if (BASH) {
+            line("Добро пожаловать в Ubuntu 24.04.1 LTS (GNU/Linux 6.8.0-49-generic x86_64)", "dim");
+            line("Подсказка: help покажет команды, Tab дописывает имена.", "dim");
+          } else {
+            line("Microsoft Windows [Version 10.0.19044.5737]", "dim");
+            line("(c) Корпорация Майкрософт (Microsoft Corporation). Все права защищены.", "dim");
+          }
           line("");
         } else line("");
         drawPrompt(); drawMission();
@@ -483,12 +496,12 @@
         try { if (!("ontouchstart" in window)) inp.focus({ preventScroll: true }); } catch (e) { /* ничего */ }
       }
 
-      function snapshot() { return { root: V.clone(fsRoot), cwdPath: V.path(sh.cwd), read: [...sh.read].map((n) => V.path(n)) }; }
+      function snapshot() { return { root: CLONE(fsRoot), cwdPath: PATH(sh.cwd), read: [...sh.read].map((n) => PATH(n)) }; }
       function restore(sn) {
         fsRoot = sn.root;
-        const read = sn.read.map((p) => V.get(fsRoot, p)).filter(Boolean);
-        const ran = sh.ran;
-        sh = Shell(fsRoot, V.get(fsRoot, sn.cwdPath) || fsRoot.kids["c:"]);
+        const read = sn.read.map((p) => G(fsRoot, p)).filter(Boolean);
+        const ran = sh.ran, old = sh;
+        sh = mkShell(fsRoot, G(fsRoot, sn.cwdPath) || (BASH ? fsRoot : fsRoot.kids["c:"]), old);
         sh.ran = ran; read.forEach((n) => sh.read.add(n));
       }
 
@@ -501,6 +514,7 @@
         const r = sh.run(raw);
         if (sh.cleared) scr.innerHTML = "";
         r.out.forEach((t) => line(t, r.ok ? "" : "err"));
+        if (r.tip) line("💡 " + r.tip, "warn");
         line("");
         drawPrompt(); scrollEnd();
         if (!raw.trim()) return;
@@ -508,10 +522,10 @@
         // защита важных файлов
         const prot = (ms.protect || []).concat(L.protect || []);
         for (const p of prot) {
-          const n = V.get(sh.root, p.path), was = V.get(before.root, p.path);
+          const n = G(sh.root, p.path), was = G(before.root, p.path);
           if (was && (!n || (was.text != null && n.text !== was.text))) {
             restore(before);
-            const why = p.why || `Команда уничтожила бы ${p.path}. В жизни DEL удаляет мимо Корзины, вернуть не выйдет.`;
+            const why = p.why || (BASH ? `Команда уничтожила бы ${p.path}. В Linux rm удаляет навсегда, Корзины нет.` : `Команда уничтожила бы ${p.path}. В жизни DEL удаляет мимо Корзины, вернуть не выйдет.`);
             line("*** ОТКАТ: " + p.path + " спасён из резервной копии игры ***", "warn");
             line("Почему: " + why.replace(/<[^>]+>/g, ""), "warn");
             line(""); drawPrompt(); scrollEnd();

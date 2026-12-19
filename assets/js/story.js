@@ -58,6 +58,8 @@
 //   Урок 10: bg files (зал файлового дерева C:\ с ветками-папками; варианты shred: Удалятор жуёт файлы,
 //            mask: файлы-подделки), term (мир командной строки: зелёный текст, мигающий курсор; варианты red: тревога,
 //            ok: всё спасено)
+//   Урок 11: bg worlds (площадь четырёх миров: порталы Windows, Linux, macOS, Android; варианты rut: Рутокрад
+//            крадёт короны-права, red: тревога, ok: все миры дружат), term:linux (терминал Ubuntu, фиолетовый)
 //
 // Сцена живёт в логических пикселях: ширина всегда 320, видимая высота 180 (1u = ширина / 320).
 // Фон, герои и тени масштабируются вместе. Пузыри реплик живут в настоящих пикселях,
@@ -89,7 +91,7 @@
     glitch: { from: 5, to: 8, eyes: "ry", fur: "v" },
   };
   // Линия земли (логические пиксели от верха кадра 0..180) для каждого фона.
-  const GROUND = { street: 168, tower: 164, servers: 166, ram: 168, warehouse: 166, monitor: 172, boot: 172, lab: 168, kernel: 166, desktop: 166, cpu: 166, files: 166, term: 166 };
+  const GROUND = { street: 168, tower: 164, servers: 166, ram: 168, warehouse: 166, monitor: 172, boot: 172, lab: 168, kernel: 166, desktop: 166, cpu: 166, files: 166, term: 166, worlds: 166 };
 
   function store(k, v) {
     try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
@@ -309,6 +311,10 @@
       konsol: () => { tone(1700 + Math.random() * 500, 0.015, "square", 0.03, 0, 0, 5000); hiss(0.015, "highpass", 3000, 0, 0.03, 0, true); },
       maska: () => tone(380 + Math.random() * 80, 0.07, "triangle", 0.045, 620, 0, 2000),
       udal: () => { tone(70 + Math.random() * 30, 0.07, "sawtooth", 0.06, 0, 0, 500); hiss(0.05, "bandpass", 1400, 0, 0.06, 0, true); },
+      // Урок 11: Пин (весёлое кряканье), Несовместим (двойной диссонанс), Рутокрад (шёпот и звон ключей)
+      pin: () => tone(700 + Math.random() * 160, 0.045, "square", 0.035, 520, 0, 2400),
+      nesov: () => { const f = 300 + Math.random() * 60; tone(f, 0.06, "square", 0.03); tone(f * 1.41, 0.06, "square", 0.025); },
+      rutok: () => { hiss(0.05, "bandpass", 2500, 0, 0.05, 0, true); if (Math.random() < 0.4) tone(2600 + Math.random() * 600, 0.03, "sine", 0.025); },
     };
     return {
       unlock,
@@ -939,9 +945,9 @@
     // Мир командной строки: чёрный экран, зелёные строки текста, мигающий курсор.
     // Варианты: red (тревога: del *.*), ok (всё спасено, зелёное сияние)
     term(v) {
-      const rand = rng(41), red = v === "red", ok = v === "ok", gy = 166;
-      const fg = red ? "#ff6b6b" : "#5cff8a", dim = red ? "#5a1a1a" : "#14502a";
-      let s = R(0, TOP, W, H - TOP, red ? "#0e0404" : "#030a05") + R(0, TOP, W, H - TOP, pat("glow", red ? "#3a0a0a" : ok ? "#0f5a2a" : "#0a3a1a"));
+      const rand = rng(41), red = v === "red", ok = v === "ok", lx = v === "linux", gy = 166;
+      const fg = red ? "#ff6b6b" : lx ? "#f0e6ee" : "#5cff8a", dim = red ? "#5a1a1a" : lx ? "#5a2a50" : "#14502a";
+      let s = R(0, TOP, W, H - TOP, red ? "#0e0404" : lx ? "#1a0716" : "#030a05") + R(0, TOP, W, H - TOP, pat("glow", red ? "#3a0a0a" : lx ? "#5a1a4a" : ok ? "#0f5a2a" : "#0a3a1a"));
       // столбцы падающих символов
       for (let c = 0; c < 18; c++) {
         const x = 6 + c * 18;
@@ -950,8 +956,10 @@
         s += `<g class="st-rain" style="animation-duration:${(5 + rand() * 6).toFixed(1)}s;animation-delay:-${(rand() * 6).toFixed(1)}s">${col}</g>`;
       }
       // окно консоли
-      s += R(36, 14, 248, 112, "#000000", 'opacity=".75"') + R(36, 14, 248, 9, red ? "#7a1a1a" : "#1d3a2a") + T(40, 21, red ? "Командная строка — ТРЕВОГА" : "Командная строка", 6, "#e6fff0");
-      const lines = red
+      s += R(36, 14, 248, 112, lx ? "#300a24" : "#000000", 'opacity=".8"') + R(36, 14, 248, 9, red ? "#7a1a1a" : lx ? "#3c3b37" : "#1d3a2a") + T(40, 21, red ? "Командная строка — ТРЕВОГА" : lx ? "bit@ubuntu: ~" : "Командная строка", 6, "#e6fff0");
+      const lines = lx
+        ? ["bit@ubuntu:~$ uname -a", "Linux ubuntu 6.8.0 x86_64 GNU/Linux", "bit@ubuntu:~$ sudo apt install cowsay", "Настраивается пакет cowsay…", "bit@ubuntu:~$ _"]
+        : red
         ? ["C:\\Users\\Бит> del /s *.*", "Удаляется: Documents\\реферат.docx", "Удаляется: Pictures\\море.jpg", "Удаляется: AppData\\saves\\мир1.sav", "!!! ОСТАНОВИ УДАЛЯТОРА !!!"]
         : ok
           ? ["C:\\Users\\Бит> copy *.docx D:\\Бэкап", "        5 файлов скопировано.", "C:\\Users\\Бит> dir D:\\Бэкап", "   реферат.docx   доклад.docx ...", "C:\\Users\\Бит> echo Ура!"]
@@ -961,6 +969,56 @@
       s += R(0, TOP, W, H - TOP, pat("scan", "#000000"), 'opacity=".35"');
       s += R(0, gy, W, H - gy, "#020604") + R(0, gy, W, 1, fg);
       for (let x = 0; x < W; x += 12) s += R(x, gy + 4, 7, 2, dim);
+      return s;
+    },
+  });
+
+  // ---------- Урок 11: площадь четырёх миров ----------
+  Object.assign(BG, {
+    // Четыре портала-мира на одной площади: окно-небоскрёб Windows, ледяная гора Linux с пингвинами,
+    // серебряная башня macOS с яблоней, зелёный город-телефон Android. Варианты: rut (Рутокрад
+    // утаскивает золотые короны-права, всё тускнеет), red (тревога), ok (миры соединены мостами-радугами).
+    worlds(v) {
+      const rand = rng(53), rut = v === "rut" || v === "red", ok = v === "ok", gy = 166;
+      let s = sky(rand, rut ? ["#10061a", "#1c0a26", "#2a0e2e", "#3a1230"] : ["#0b1030", "#14204a", "#1f3366", "#2e4a80"], -20, gy, 40);
+      s += R(0, TOP, W, H - TOP, pat("glow", rut ? "#5a1030" : ok ? "#2a6a5a" : "#2a3a7a"), 'opacity=".7"');
+      // Windows: небоскрёб из окон
+      const wx = 18;
+      s += R(wx, 70, 56, gy - 70, "#1b3f8a") + R(wx, 70, 56, 3, "#5fa8ff");
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) s += R(wx + 5 + c * 12, 78 + r * 11, 9, 8, rand() < (rut ? 0.25 : 0.7) ? "#7fc4ff" : "#13306a", rand() < 0.2 ? anim(rand, "st-blink-slow", 2, 3) : "");
+      s += R(wx + 18, 52, 20, 18, "#2b6fd6") + R(wx + 19, 53, 8, 7, "#7fc4ff") + R(wx + 29, 53, 8, 7, "#7fc4ff") + R(wx + 19, 61, 8, 7, "#7fc4ff") + R(wx + 29, 61, 8, 7, "#7fc4ff");
+      s += T(wx + 6, gy + 12, "Windows", 7, "#9cc8ff");
+      // Linux: ледяная гора, пингвины
+      const lx = 96;
+      s += P(`${lx},${gy} ${lx + 34},${74} ${lx + 46},${86} ${lx + 70},${gy}`, "#cfe6f5") + P(`${lx + 34},74 ${lx + 40},82 ${lx + 30},92 ${lx + 26},84`, "#ffffff") + P(`${lx + 46},86 ${lx + 70},${gy} ${lx + 52},${gy}`, "#9fc4dc");
+      for (let i = 0; i < 3; i++) { const px = lx + 14 + i * 16, py = gy - 9; s += `<g class="st-bob" style="animation-delay:${(i * 0.4).toFixed(1)}s">` + R(px, py, 6, 9, "#1d2433") + R(px + 1, py + 3, 4, 5, "#f4f6fb") + R(px + 2, py + 2, 2, 1, "#ffb020") + R(px, py + 9, 2, 1, "#ffb020") + R(px + 4, py + 9, 2, 1, "#ffb020") + "</g>"; }
+      for (let i = 0; i < 14; i++) s += R(fl(lx + rand() * 70), fl(20 + rand() * 120), 1, 1, "#ffffff", anim(rand, "st-rain", 4, 4));
+      s += T(lx + 22, gy + 12, "Linux", 7, "#dff2ff");
+      // macOS: серебряная башня и яблоня
+      const mx = 184;
+      s += R(mx + 8, 62, 34, gy - 62, "#c9ced8") + R(mx + 8, 62, 4, gy - 62, "#eef1f6") + R(mx + 38, 62, 4, gy - 62, "#8d94a3");
+      s += R(mx + 4, 58, 42, 6, "#e6e9ef") + R(mx + 14, 72, 22, 14, "#1a1d24") + R(mx + 15, 73, 20, 2, "#6fb6ff");
+      for (let i = 0; i < 5; i++) s += R(mx + 12, 94 + i * 12, 26, 2, "#a7adb9");
+      s += R(mx + 52, gy - 26, 4, 26, "#7a5232") + C(mx + 54, gy - 32, 11, "#3faa4f") + C(mx + 48, gy - 30, 7, "#4fc060");
+      for (let i = 0; i < 4; i++) s += C(mx + 48 + (i % 2) * 10, gy - 36 + fl(i / 2) * 8, 2, rut ? "#6a2a2a" : "#ff4d4d");
+      s += T(mx + 10, gy + 12, "macOS", 7, "#eef1f6");
+      // Android: зелёный город-телефон
+      const ax = 262;
+      s += R(ax, 66, 46, gy - 66, "#1f2a22") + R(ax + 3, 74, 40, gy - 84, rut ? "#2a3a2e" : "#3ddc84") + R(ax + 18, 68, 10, 2, "#5a6a5e") + R(ax + 20, gy - 7, 6, 3, "#5a6a5e");
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) s += R(ax + 7 + c * 12, 80 + r * 16, 8, 8, ["#ffffff", "#ffe066", "#6cc7ff", "#ff8fd8"][(r + c) % 4], 'opacity=".85"');
+      s += R(ax + 21, 50, 2, 16, "#3ddc84") + C(ax + 22, 49, 3, "#3ddc84", 'class="st-blink-slow"');
+      s += T(ax + 4, gy + 12, "Android", 7, "#b9f5d0");
+      // короны-права над мирами
+      [[wx + 28, 40], [lx + 34, 58], [mx + 25, 44], [ax + 22, 36]].forEach(([x, y], i) => {
+        if (rut && i % 2 === 0) return;
+        s += `<g class="st-bob" style="animation-delay:${(i * 0.5).toFixed(1)}s">` + R(x - 6, y, 12, 4, "#ffd84a") + R(x - 6, y - 3, 2, 3, "#ffd84a") + R(x - 1, y - 4, 2, 4, "#ffd84a") + R(x + 4, y - 3, 2, 3, "#ffd84a") + R(x - 6, y + 3, 12, 1, "#c9971a") + "</g>";
+      });
+      if (ok) [[46, 120, 128, 96], [128, 96, 208, 100], [208, 100, 284, 92]].forEach(([x0, y0, x1, y1], i) => {
+        s += `<path d="M${x0} ${y0} Q${(x0 + x1) / 2} ${Math.min(y0, y1) - 34} ${x1} ${y1}" stroke="${["#ff6b6b", "#ffe066", "#5cff8a"][i]}" stroke-width="3" fill="none" opacity=".85"/>`;
+      });
+      if (rut) for (let i = 0; i < 6; i++) s += R(fl(20 + rand() * 280), fl(30 + rand() * 90), 4, 4, "#ff3b5c", anim(rand, "st-blink-slow", 1, 2));
+      s += R(0, gy, W, H - gy, rut ? "#140a14" : "#121a2a") + R(0, gy, W, 2, rut ? "#ff4d6d" : "#5fa8ff");
+      for (let x = 4; x < W; x += 20) s += R(x, gy + 5, 12, 2, rut ? "#2a1020" : "#1d2a44");
       return s;
     },
   });

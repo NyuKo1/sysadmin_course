@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="ru" data-root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Урок 11. Windows, Linux, macOS, Android</title>
+  <meta name="description" content="Сезон 3. Какие бывают операционные системы: история от Unix и DOS до Android, Windows, Linux и дистрибутивы, root и sudo, менеджер пакетов apt, терминал bash, macOS и iOS, Android и разрешения, почему программы не переходят из системы в систему, виртуальные машины, файловые системы для флешек, права администратора и безопасность.">
+  <meta name="theme-color" content="#0d1210">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="../index.html"><span data-px="bit"></span>Памятьвиль</a>
+      <nav>
+        <a href="../index.html">Курс</a>
+        <a href="../glossary.html?lesson=11">Словарик</a>
+        <a href="#homework">ДЗ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" data-lesson="11">
+    <div class="lesson-head">
+      <p class="kicker"><span class="season-tag s3">Сезон 3</span> Месяц 3 · Урок 11 · Драйверная улица</p>
+      <h1>Windows, Linux, macOS, Android</h1>
+      <p class="muted">Операционных систем в мире много, но почти все устройства вокруг работают на четырёх. Сегодня узнаем, откуда они взялись и почему они родня, зайдём в настоящий терминал Linux, разберёмся, как устроены Mac и телефон, и поймём, почему игра для Windows не ставится на телефон. В конце нас ждёт Рутокрад, вор прав администратора.</p>
+      <p class="muted small-note">Подчёркнутые пунктиром слова можно нажать: появится объяснение. Схемы в теории живые, а в песочнице Linux можно печатать настоящие команды. Все слова курса собраны в <a href="../glossary.html?lesson=11">словарике</a>. Конспект для дома: <a href="../notes.html">все уроки</a> (урок 11 скоро).</p>
+    </div>
+
+    <ol class="steps" aria-label="План урока">
+      <li><a href="#story">Серия</a></li>
+      <li><a href="#warmup">Разминка</a></li>
+      <li><a href="#t1">Семья ОС</a></li>
+      <li><a href="#g1" class="game">Игра 1</a></li>
+      <li><a href="#t2">Linux</a></li>
+      <li><a href="#g2" class="game">Игра 2</a></li>
+      <li><a href="#t3">macOS и Android</a></li>
+      <li><a href="#g3" class="game">Игра 3</a></li>
+      <li><a href="#practice" class="game">На учебном ПК</a></li>
+      <li><a href="#t4">Дружба систем</a></li>
+      <li><a href="#boss" class="game">Босс</a></li>
+      <li><a href="#homework">Дома</a></li>
+    </ol>
+
+    <!-- Серия -->
+    <section class="block" id="story">
+      <span class="block-label">Серия · 5 мин</span>
+      <div class="story" data-story="l11-intro"></div>
+    </section>
+
+    <!-- Разминка -->
+    <section class="block" id="warmup">
+      <span class="block-label">Разминка · 5 мин</span>
+      <h2>Мем недели</h2>
+      <figure class="meme" aria-label="Мем">
+        <div class="meme-top">Четыре системы на вечеринке</div>
+        <div class="meme-pic meme-os" aria-hidden="true">
+          <div><b>🪟 Windows</b>«Подождите, у меня обновление. 27%... Не выключайте компьютер».</div>
+          <div><b>🐧 Linux</b>«Я сам себя собрал из исходников. Кстати, я бесплатный».</div>
+          <div><b>🍏 macOS</b>«А мой зарядник подходит только к моим друзьям».</div>
+          <div><b>🤖 Android</b>«Обновление? Его пришлёт производитель. Когда-нибудь».</div>
+        </div>
+        <div class="meme-bottom">И все они внутри почти одинаковые</div>
+      </figure>
+      <div class="panel">
+        <p><b>Вопрос на разогрев.</b> Посчитай, сколько разных операционных систем у тебя дома: компьютер, ноутбук, телефоны, планшет, телевизор, приставка, роутер, умные часы. Какая система встречается чаще всего? Ответ про телевизор и роутер тебя удивит: он в блоке про Linux.</p>
+      </div>
+    </section>
+
+    <!-- Теория 1 -->
+    <section class="block" id="t1">
+      <span class="block-label">Теория 1 · 25 мин</span>
+      <h2>Семья операционных систем</h2>
+      <p>Вспомним урок 9: <dfn data-g="os">операционная система</dfn> это главная программа, посредник между железом и всеми остальными программами. Её сердце <dfn data-g="kernel">ядро</dfn>: оно делит процессор между процессами, раздаёт память, общается с устройствами через драйверы, ведёт файлы и следит за правами пользователей. У любой ОС эти обязанности одинаковые. Разное: как она выглядит, какие программы на ней работают и кто её делает.</p>
+
+      <h3>Четыре главных мира</h3>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Система</th><th>Где живёт</th><th>Кто делает</th></tr></thead>
+          <tbody>
+            <tr><td>🪟 <b>Windows</b></td><td>Примерно 7 компьютеров из 10, почти все игровые ПК, школы, офисы</td><td>Microsoft</td></tr>
+            <tr><td>🐧 <b>Linux</b></td><td>Почти все серверы интернета, все суперкомпьютеры, роутеры, телевизоры, Steam Deck, 4–5 компьютеров из 100</td><td>Тысячи людей и компаний со всего мира</td></tr>
+            <tr><td>🍏 <b>macOS</b> и <b>iOS</b></td><td>Компьютеры Mac; iPhone и iPad (iOS, iPadOS)</td><td>Apple</td></tr>
+            <tr><td>🤖 <b>Android</b></td><td>Примерно 7 телефонов из 10, планшеты, часы, ТВ-приставки</td><td>Google и производители телефонов</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>А если посчитать все устройства с экраном вместе, телефоны и компьютеры, самой массовой системой окажется Android. Потому что телефонов на Земле больше, чем компьютеров.</p>
+
+      <h3>Откуда они взялись</h3>
+      <p>У всех систем есть родословная. Нажимай на годы на ленте: цвет показывает семью.</p>
+      <div data-fx-ostime></div>
+      <p>Если коротко, есть две большие семьи:</p>
+      <ul>
+        <li><b>Семья Unix.</b> В 1969 году в лаборатории Bell Labs придумали <dfn data-g="unix">Unix</dfn>. Его идеи: одно дерево папок от корня <span class="mono">/</span>, много пользователей с правами, маленькие команды в терминале. От Unix пошли macOS и iOS (родство прямое) и Linux с Android (Linux написан заново, но устроен «как Unix»).</li>
+        <li><b>Семья DOS и Windows.</b> В 1981 году Microsoft выпустила MS-DOS: буквы дисков, обратная косая <span class="mono">\</span>, команды dir и cd. На неё надели окна, получилась Windows. С 1993 года у Windows новое ядро NT, но привычки DOS остались: <span class="mono">C:\</span> и cmd из урока 10.</li>
+      </ul>
+      <p>Поэтому в Linux, macOS и Android пути пишут через прямую косую <span class="mono">/</span> и регистр букв важен, а в Windows через обратную <span class="mono">\</span> и регистр не важен. Это просто разные семейные привычки.</p>
+
+      <h3>Закрытые и открытые</h3>
+      <p>Ещё одно важное отличие: можно ли заглянуть внутрь.</p>
+      <ul>
+        <li><b>Закрытые</b> (<dfn data-g="proprietary">проприетарные</dfn>): Windows, macOS, iOS. Исходный код, текст программы, видит только компания. Пользуешься по <b>лицензии</b>, правилам владельца. Windows обычно платная (лицензия часто уже вшита в ноутбук). macOS бесплатная, но по лицензии ставится только на компьютеры Apple.</li>
+        <li><b>Открытые</b> (<dfn data-g="opensource">open source</dfn>, открытый исходный код): Linux. Код открыт всем: читай, исправляй, делай свою версию, раздавай бесплатно. Поэтому Linux есть в тысяче вариантов и стоит в каждом роутере. Android тоже основан на открытом коде, но сервисы Google в нём закрытые.</li>
+      </ul>
+      <p>Открытый не значит «дырявый»: ошибки в коде Linux ищут тысячи людей по всему миру, и исправляют их быстро.</p>
+
+      <h3>Сравни сам</h3>
+      <p>Переключай системы и смотри, чем они отличаются: ядро, установщики, командная строка, домашняя папка, файловая система, главный пользователь.</p>
+      <div data-fx-oscmp></div>
+
+      <div class="quiz" data-quiz>
+        <p class="q">Почему в macOS и Linux пути пишут через «/», а в Windows через «\»?</p>
+        <button data-ok>Они из разных семей: macOS и Linux из семьи Unix, Windows из семьи DOS</button>
+        <button>Apple и Linux специально сделали наоборот, чтобы отличаться</button>
+        <button>В Windows на клавиатуре нет прямой косой</button>
+        <p class="quiz-why">Unix с 1969 года разделял папки прямой косой «/». MS-DOS заняла этот символ под ключи команд (dir /a) и выбрала обратную «\». Привычки семей живут до сих пор.</p>
+      </div>
+
+      <div class="hero-says">
+        <span class="hd-ava" data-hd="pin"></span>
+        <div class="bubble"><span class="who">Пин</span>
+          Снаружи мы разные: пингвин, яблоко, окно и робот. А внутри у всех ядро, драйверы, процессы, файлы и пользователи. Понял одну систему, разберёшься и с другими.</div>
+      </div>
+
+      <div class="lock-note"><p>Другие операционные системы: ChromeOS, HarmonyOS, FreeBSD, KolibriOS. Что такое «сертифицированный UNIX». Сколько строк кода в ядре Linux.</p>
+        <div class="lock-open">
+        <p><b>ChromeOS</b> стоит на школьных ноутбуках-хромбуках: внутри Linux, снаружи почти только браузер Chrome. <b>HarmonyOS</b> система Huawei для телефонов и часов. <b>FreeBSD</b> прямой потомок Unix, работает на серверах (например, в некоторых игровых консолях есть её код). <b>KolibriOS</b> крошечная система, которая помещается на дискету.</p>
+        <p>Название UNIX это торговая марка. Система может называться «UNIX», если прошла проверку. macOS её прошла, поэтому macOS «настоящий» UNIX. Linux проверку не проходил, поэтому он «Unix-подобный».</p>
+        <p>В ядре Linux больше 30 миллионов строк кода. Каждые 9–10 недель выходит новая версия ядра, над каждой работают больше тысячи разработчиков.</p>
+        </div></div>
+    </section>
+
+    <!-- Игра 1 -->
+    <section class="block" id="g1">
+      <span class="block-label game">Игра 1 · 15 мин</span>
+      <div class="minigame" data-config="l11-os"></div>
+    </section>
+
+    <!-- Теория 2 -->
+    <section class="block" id="t2" data-stage="1">
+      <div class="story" data-story="l11-g1"></div>
+      <span class="block-label">Теория 2 · 25 мин</span>
+      <h2>Linux: пингвин, который держит интернет</h2>
+
+      <h3>Ядро и дистрибутив</h3>
+      <p>В 1991 году финский студент Линус Торвальдс написал ядро ОС и выложил его в интернет со словами «просто хобби, ничего большого и серьёзного». Ядро назвали Linux. Одно ядро ещё не система: к нему нужны программы, команды, оболочка, рабочий стол. Многие из них уже были готовы в свободном проекте GNU. Вместе получилась операционная система Linux.</p>
+      <p>Собрать всё вместе (ядро + программы + рабочий стол + установщик + магазин) это работа <dfn data-g="distro">дистрибутива</dfn>. Дистрибутивов сотни, потому что код открыт и собрать свой может кто угодно:</p>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Дистрибутив</th><th>Для кого</th></tr></thead>
+          <tbody>
+            <tr><td><b>Ubuntu</b></td><td>Самый известный, для дома и серверов. Новая надёжная версия LTS каждые два года (22.04, 24.04, 26.04: год и месяц выхода)</td></tr>
+            <tr><td><b>Linux Mint</b></td><td>Для новичков: похож на Windows, «Пуск» внизу слева</td></tr>
+            <tr><td><b>Debian</b></td><td>Дедушка Ubuntu, очень надёжный, любят серверы</td></tr>
+            <tr><td><b>Fedora</b></td><td>Самые свежие программы, её любят программисты</td></tr>
+            <tr><td><b>Arch</b></td><td>Для опытных: собираешь систему сам, по кусочкам</td></tr>
+            <tr><td><b>Astra, ALT, РЕД ОС</b></td><td>Отечественные дистрибутивы, их ставят в школы и госучреждения</td></tr>
+            <tr><td><b>SteamOS</b></td><td>Игровая система консоли Steam Deck</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Рабочий стол в Linux тоже можно выбирать: <b>GNOME</b> (в Ubuntu: панель слева, «Действия» сверху), <b>KDE Plasma</b> (похож на Windows), <b>Xfce</b> (лёгкий, для старых компьютеров).</p>
+
+      <h3>Где живёт Linux</h3>
+      <p>Linux почти незаметен на домашних компьютерах, но он повсюду:</p>
+      <ul>
+        <li><b>Серверы.</b> Сайты, YouTube, Telegram, игровые серверы почти всегда работают на Linux.</li>
+        <li><b>Суперкомпьютеры.</b> Все 500 самых мощных в мире.</li>
+        <li><b>Android.</b> Внутри каждого Android-телефона ядро Linux.</li>
+        <li><b>Роутеры, телевизоры, приставки, камеры, автомобили.</b> Вот и ответ на разминку: роутер и умный телевизор у тебя дома почти наверняка на Linux.</li>
+        <li><b>Космос.</b> Ноутбуки на МКС, вертолёт Ingenuity на Марсе.</li>
+      </ul>
+
+      <h3>Дерево Linux</h3>
+      <p>В Linux нет букв дисков. Всё растёт из одного <dfn data-g="root">корня</dfn>, который называется просто <span class="mono">/</span>. Флешка не становится диском E:, а появляется папкой внутри дерева, например <span class="mono">/media/bit/FLASH</span>.</p>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Папка</th><th>Что там</th><th>Похоже в Windows</th></tr></thead>
+          <tbody>
+            <tr class="ok"><td class="mono">/home/bit</td><td>Домашняя папка пользователя bit. Короткое имя <span class="mono">~</span></td><td class="mono">C:\Users\Бит</td></tr>
+            <tr class="warn"><td class="mono">/etc</td><td>Настройки системы (текстовые файлы)</td><td>Реестр и C:\Windows</td></tr>
+            <tr class="warn"><td class="mono">/bin, /usr/bin</td><td>Программы и команды: ls, cat, bash</td><td class="mono">C:\Windows\System32, C:\Program Files</td></tr>
+            <tr><td class="mono">/tmp</td><td>Временные файлы</td><td class="mono">%TEMP%</td></tr>
+            <tr><td class="mono">/media, /mnt</td><td>Флешки и диски</td><td>Буквы D:, E:</td></tr>
+            <tr><td class="mono">/dev</td><td>Устройства в виде файлов: диск /dev/sda</td><td>Диспетчер устройств</td></tr>
+            <tr class="warn"><td class="mono">/root</td><td>Домашняя папка суперпользователя root</td><td>Нет</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Знаменитая идея Unix: <b>«всё есть файл»</b>. Даже диск и клавиатура выглядят как файлы в <span class="mono">/dev</span>, а настройки это обычный текст в <span class="mono">/etc</span>. И помни: <b>регистр важен</b>. <span class="mono">Кот.png</span> и <span class="mono">кот.png</span> в Linux это два разных файла в одной папке.</p>
+
+      <h3>root и sudo</h3>
+      <p>В Linux есть главный пользователь <dfn data-g="rootuser">root</dfn> (по-английски «корень»). Ему можно всё: ставить программы, менять настройки, удалять системные файлы. Обычный пользователь может менять только свою домашнюю папку. Помнишь права из урока 9? Здесь они строгие.</p>
+      <p>Чтобы на минутку стать root, перед командой пишут <dfn data-g="sudo">sudo</dfn> («super user do»): <span class="mono">sudo apt install vlc</span>. Система спросит <b>твой</b> пароль. Пароль печатается вслепую: на экране не видно даже звёздочек, это нормально. Это то же самое, что окно Windows «Разрешить этому приложению вносить изменения?» из урока 9.</p>
+
+      <h3>Программы из репозитория</h3>
+      <p>В Windows программу ищут на сайте и скачивают setup.exe. В Linux почти всё ставится из <dfn data-g="repo">репозитория</dfn>: огромного проверенного хранилища программ дистрибутива. Ставит их <dfn data-g="pkgmgr">менеджер пакетов</dfn>, в Ubuntu это <span class="mono">apt</span>:</p>
+      <ul>
+        <li><span class="mono">sudo apt update</span>: обновить список программ в репозитории.</li>
+        <li><span class="mono">sudo apt install gimp</span>: установить графический редактор GIMP. Одной командой, без сайтов и кнопок «Далее».</li>
+        <li><span class="mono">sudo apt upgrade</span>: обновить всё сразу, и систему, и все программы.</li>
+        <li><span class="mono">sudo apt remove gimp</span>: удалить.</li>
+      </ul>
+      <p>Мышкой то же самое делает «Центр приложений». Программы из репозитория проверены и подписаны, поэтому шанс поймать вирус гораздо меньше, чем со случайного сайта.</p>
+
+      <h3>Терминал bash</h3>
+      <p>Командная строка Linux называется терминал, а программа внутри него, которая понимает команды, <dfn data-g="bash">bash</dfn>. Открыть в Ubuntu: <b>Ctrl + Alt + T</b>. Приглашение выглядит так:</p>
+      <div class="pq-path mono">bit@ubuntu:~$ _</div>
+      <p>Читаем: пользователь <b>bit</b>, компьютер <b>ubuntu</b>, текущая папка <b>~</b> (домашняя), знак <b>$</b> значит «обычный пользователь». У root вместо $ стоит <b>#</b>. Команды похожи на cmd из урока 10, только названия другие:</p>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Что сделать</th><th>Windows cmd</th><th>Linux bash</th></tr></thead>
+          <tbody>
+            <tr><td>Что лежит в папке</td><td class="mono">dir</td><td class="mono"><b>ls</b> (ls -a со скрытыми, ls -l подробно)</td></tr>
+            <tr><td>Где я</td><td class="mono">cd</td><td class="mono"><b>pwd</b></td></tr>
+            <tr><td>Перейти</td><td class="mono">cd Documents</td><td class="mono"><b>cd</b> Документы, cd .., cd ~, cd /</td></tr>
+            <tr><td>Показать текст</td><td class="mono">type</td><td class="mono"><b>cat</b></td></tr>
+            <tr><td>Создать папку</td><td class="mono">mkdir</td><td class="mono"><b>mkdir</b> (mkdir -p a/b/c)</td></tr>
+            <tr><td>Создать пустой файл</td><td class="mono">нет</td><td class="mono"><b>touch</b></td></tr>
+            <tr><td>Копировать</td><td class="mono">copy</td><td class="mono"><b>cp</b> (cp -r для папок)</td></tr>
+            <tr><td>Переместить, переименовать</td><td class="mono">move, ren</td><td class="mono"><b>mv</b></td></tr>
+            <tr class="warn"><td>Удалить</td><td class="mono">del, rd</td><td class="mono"><b>rm</b>, rm -r (навсегда!)</td></tr>
+            <tr><td>Очистить экран</td><td class="mono">cls</td><td class="mono"><b>clear</b></td></tr>
+            <tr><td>Справка</td><td class="mono">help, dir /?</td><td class="mono"><b>man ls</b>, ls --help</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Скрытые файлы в Linux начинаются с точки: <span class="mono">.bashrc</span>. Показывает их <span class="mono">ls -a</span>. А программой файл делает не расширение .exe, а <b>право на запуск</b> <span class="mono">x</span>: его даёт команда <span class="mono">chmod +x файл</span>, а запускают так: <span class="mono">./файл</span>.</p>
+
+      <h3>Песочница</h3>
+      <p>Настоящий bash на виртуальном диске: ничего не сломается. Начни с <span class="mono">ls</span>, <span class="mono">pwd</span>, <span class="mono">cd Документы</span>, <span class="mono">cat план.txt</span>. Попробуй <span class="mono">cd документы</span> с маленькой буквы, <span class="mono">tree</span> и <span class="mono">sudo apt install cowsay</span>.</p>
+      <div data-fx-bash></div>
+
+      <div class="quiz" data-quiz>
+        <p class="q">Ты набрал «apt install vlc», а терминал ответил «Отказано в доступе… Вы root?». Что делать?</p>
+        <button data-ok>Повторить с sudo: sudo apt install vlc</button>
+        <button>Скачать vlc.exe с сайта</button>
+        <button>Переименовать себя в root</button>
+        <p class="quiz-why">Ставить программы может только root. sudo выполняет одну команду с его правами и спрашивает твой пароль. .exe в Linux не запустится.</p>
+      </div>
+
+      <div class="hero-says">
+        <span class="hd-ava" data-hd="pin"></span>
+        <div class="bubble"><span class="who">Пин</span>
+          sudo это корона на минутку. Надевай её только для дела: поставить программу, обновить систему. И никогда не надевай для команды, которую не понимаешь.</div>
+      </div>
+
+      <div class="lock-note"><p>Как попробовать Linux, ничего не устанавливая. Что такое Live-флешка и виртуальная машина. Почему талисман Linux пингвин. Почему «sudo rm -rf /» самая опасная шутка интернета.</p>
+        <div class="lock-open">
+        <p><b>Попробовать Linux</b> можно тремя способами: в виртуальной машине (VirtualBox: Linux работает в окне внутри Windows), с Live-флешки (загрузиться с флешки и выбрать «Попробовать Ubuntu», диск компьютера не трогается) или в WSL (подсистема Linux прямо в Windows 10 и 11, команда <span class="mono">wsl --install</span>).</p>
+        <p><b>Пингвин Tux</b> появился в 1996 году. Линус Торвальдс рассказывал, что его однажды укусил пингвин в зоопарке, и он решил, что пингвин подойдёт.</p>
+        <p><b>rm -rf /</b> значит «удалить всё, начиная с корня, ничего не спрашивая». В интернете эту команду подсовывают новичкам как «ускорение системы». Современный rm отказывается это делать без особого ключа, но варианты вроде <span class="mono">sudo rm -rf /*</span> всё равно уничтожат систему. Правило: никогда не вставляй в терминал команды, которых не понимаешь.</p>
+        </div></div>
+    </section>
+
+    <!-- Игра 2 -->
+    <section class="block" id="g2" data-stage="1">
+      <span class="block-label game">Игра 2 · 20 мин</span>
+      <div class="minigame" data-config="l11-bash"></div>
+    </section>
+
+    <!-- Теория 3 -->
+    <section class="block" id="t3" data-stage="2">
+      <div class="story" data-story="l11-g2"></div>
+      <span class="block-label">Теория 3 · 25 мин</span>
+      <h2>macOS, iOS и Android</h2>
+
+      <h3>macOS: Unix в красивом корпусе</h3>
+      <p><dfn data-g="macos">macOS</dfn> работает только на компьютерах Apple (MacBook, iMac, Mac mini). Apple делает и железо, и систему, поэтому они хорошо подогнаны друг к другу. Внутри macOS ядро XNU и почти настоящий Unix: открой Терминал, и там работают <span class="mono">ls</span>, <span class="mono">cd</span>, <span class="mono">pwd</span>.</p>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>В macOS</th><th>Что это</th><th>В Windows</th></tr></thead>
+          <tbody>
+            <tr><td><b>Меню 🍏</b> слева вверху</td><td>«Об этом Mac», «Системные настройки», выключение</td><td>Пуск</td></tr>
+            <tr><td><b>Dock</b></td><td>Панель программ внизу экрана</td><td>Панель задач</td></tr>
+            <tr><td><b>Finder</b></td><td>Файлы и папки</td><td>Проводник</td></tr>
+            <tr><td><b>⌘ Command</b></td><td>⌘ + C копировать, ⌘ + V вставить, ⌘ + Q закрыть программу</td><td>Ctrl</td></tr>
+            <tr><td><b>Spotlight</b> (⌘ + пробел)</td><td>Поиск чего угодно</td><td>Поиск в Пуске</td></tr>
+            <tr><td><b>App Store</b>, .dmg, .app</td><td>Установка программ: из магазина или из образа .dmg перетаскиванием в «Программы»</td><td>Microsoft Store, setup.exe</td></tr>
+            <tr><td><b>Time Machine</b></td><td>Встроенный бэкап на внешний диск</td><td>История файлов</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Домашняя папка в macOS: <span class="mono">/Users/bit</span> (не /home, как в Linux). Программа <span class="mono">Safari.app</span> выглядит как один файл, а на самом деле это папка со всем нужным внутри. Новые Mac работают на процессорах Apple M1, M2, M3… с архитектурой ARM, как у телефонов. Про архитектуры будет урок 16.</p>
+
+      <h3>iOS и iPadOS</h3>
+      <p>Система iPhone и iPad родная сестра macOS: то же ядро, тот же Unix внутри. Но iOS гораздо закрытее: программы ставятся только из App Store (в некоторых странах уже разрешили и другие магазины), к файлам системы доступа нет, каждое приложение живёт в своей «песочнице» и не видит чужие данные. За это iPhone и считают одним из самых защищённых телефонов.</p>
+
+      <h3>Android: Linux в кармане</h3>
+      <p><dfn data-g="android">Android</dfn> делает Google, а внутри у него ядро Linux. Код Android открыт, поэтому его ставят на телефоны сотни производителей: Samsung, Xiaomi, Honor, Realme… Каждый ещё и рисует свою «оболочку»: у Samsung One UI, у Xiaomi HyperOS. Поэтому настройки на разных телефонах выглядят чуть по-разному.</p>
+      <ul>
+        <li><b>Версии</b> идут по номерам: Android 13, 14, 15, 16… Узнать свою: Настройки → О телефоне → Версия Android. Там же видна версия ядра Linux!</li>
+        <li><b>Обновления</b> присылает не Google, а производитель телефона. Дешёвые телефоны часто перестают обновляться через 2–3 года. Флагманы обновляют до 7 лет.</li>
+        <li><b>Программы</b> это файлы <span class="mono">.apk</span>. Ставить их правильно из Google Play или магазина производителя: там приложения проверяют.</li>
+        <li><b>Файлы</b> лежат в дереве, как в Linux. Твои фото: <span class="mono">/storage/emulated/0/DCIM/Camera</span>.</li>
+      </ul>
+
+      <h3>Разрешения: кто что может</h3>
+      <p>Помнишь пользователей и права из урока 9? Android идёт дальше: <b>каждому приложению</b> он создаёт отдельного пользователя Linux. Поэтому приложения не видят данные друг друга. А доступ к опасному (камера, микрофон, контакты, местоположение, SMS) приложение должно <dfn data-g="permission">попросить</dfn>, и ты решаешь: «Разрешить», «Только во время использования» или «Запретить».</p>
+      <div class="danger-box">
+        <p><b>Правило разрешений:</b> разрешение должно быть понятно, зачем нужно. Камера для камеры да. Контакты и SMS для фонарика нет. Проверить и отозвать: Настройки → Приложения → нужное приложение → Разрешения.</p>
+      </div>
+      <p><b>Неизвестные источники.</b> Android не даёт поставить .apk, скачанный с сайта или присланный в мессенджере, пока ты сам не разрешишь «Установку неизвестных приложений». Это защита. «Ускоритель», «бесплатные алмазы», «взломанная игра» в .apk почти всегда вредные: крадут SMS с кодами, пароли, показывают рекламу. Включать неизвестные источники нельзя без взрослого.</p>
+      <p><b>Рут.</b> Получить на телефоне права root («рутовать») можно, но тогда ломается защита: банковские приложения перестают работать, а вирус с правами root может всё. Обычному человеку рут не нужен.</p>
+
+      <div class="quiz" data-quiz>
+        <p class="q">Приложение «Фонарик» просит доступ к контактам и SMS. Что делаем?</p>
+        <button data-ok>Запрещаем: фонарику это не нужно. А лучше ищем другой фонарик</button>
+        <button>Разрешаем, иначе фонарик не включится</button>
+        <button>Разрешаем всё, это же из интернета</button>
+        <p class="quiz-why">Фонарику нужна только вспышка. Просьба про контакты и SMS говорит, что приложение хочет собирать данные. Встроенный фонарик есть в шторке телефона.</p>
+      </div>
+
+      <div class="hero-says">
+        <span class="hd-ava" data-hd="kernel"></span>
+        <div class="bubble"><span class="who">Кернел</span>
+          В телефоне я тоже работаю: ядро Linux внутри Android. И я слежу, чтобы каждое приложение сидело в своей комнате и не лезло в чужие.</div>
+      </div>
+
+      <div class="lock-note"><p>Почему на iPhone нельзя поставить приложение из .apk. Что такое эмулятор Android на компьютере. Сколько лет обновляются телефоны.</p>
+        <div class="lock-open">
+        <p>Файл .apk понимает только Android. У iPhone свой формат .ipa, и ставить их мимо App Store Apple обычно не даёт. Поэтому многие приложения пишут дважды: для Android и для iOS.</p>
+        <p><b>Эмулятор</b> это программа, которая притворяется другим устройством. Эмулятор Android в Android Studio показывает на экране компьютера целый телефон: так разработчики проверяют свои приложения.</p>
+        <p>Google и Samsung для своих новых флагманов обещают до 7 лет обновлений, Apple обновляет iPhone примерно 6–7 лет. Телефон без обновлений безопасности опасно использовать для банков и паролей.</p>
+        </div></div>
+    </section>
+
+    <!-- Игра 3 -->
+    <section class="block" id="g3" data-stage="2">
+      <span class="block-label game">Игра 3 · 15 мин</span>
+      <div class="minigame" data-config="l11-desk"></div>
+    </section>
+
+    <!-- Практика -->
+    <section class="block" id="practice" data-stage="3" data-gate="build"
+      data-gate-title="Нужен код практики"
+      data-gate-text="Выполните задания в живом Linux на учебном компьютере. Когда всё будет готово, учитель проверит ваш терминал и скажет код. Введи его здесь, и откроется последний блок теории и битва с Рутокрадом."
+      data-gate-placeholder="код практики"
+      data-gate-err="Код не подходит. Его скажет учитель, когда проверит вашу работу">
+      <span class="block-label game">На учебном ПК · 35 мин</span>
+      <h2>Живой Linux</h2>
+      <p>Сегодня на учебном компьютере работает настоящий Ubuntu: в виртуальной машине или с Live-флешки, как подготовил учитель. Windows при этом не трогаем. Роли: один за клавиатурой, штурман читает задание, контролёр проверяет каждую команду <b>до</b> Enter, летописец записывает ответы.</p>
+      <div class="danger-box">
+        <p><b>Правило практики:</b> работаем только в своей домашней папке. Команды с <span class="mono">sudo</span> только те, что написаны в задании. Если не понимаешь, что делает команда, не нажимай Enter: зови учителя.</p>
+      </div>
+      <div class="panel build-checklist" id="checklist" data-checklist="l11-linux">
+        <div class="cl-head">
+          <h3>Задания</h3>
+          <span class="cl-count mono" data-checklist-count></span>
+        </div>
+        <p class="muted small">Галочки сохраняются на этом устройстве. Можно распечатать.</p>
+        <ol class="cl-list">
+          <li><label><input type="checkbox" value="boot"> Запустили Ubuntu (виртуальная машина или «Попробовать Ubuntu» с флешки). Записали, что видно на экране: где панель, где часы, где «Действия»</label></li>
+          <li><label><input type="checkbox" value="gui"> Мышкой: «Показать приложения» (⋮⋮⋮ внизу панели) → «Настройки» → «Система» → «О системе». Записали версию Ubuntu и окружение (GNOME)</label></li>
+          <li><label><input type="checkbox" value="files"> «Файлы» → «Другие места» → «Компьютер». Нашли папки bin, etc, home, tmp. Где здесь диск C:? (Подсказка: его нет)</label></li>
+          <li><label><input type="checkbox" value="term"> Открыли терминал: Ctrl + Alt + T. Набрали whoami, hostname, pwd, ls. Записали приглашение целиком</label></li>
+          <li><label><input type="checkbox" value="kernel"> uname -a и cat /etc/os-release. Записали версию ядра Linux</label></li>
+          <li><label><input type="checkbox" value="tree"> cd / → ls → cd /etc → ls → cd ~ (вернулись домой). Сравнили с деревом C:\ из урока 10</label></li>
+          <li><label><input type="checkbox" value="make"> mkdir урок11 → cd урок11 → echo Привет из Linux &gt; привет.txt → cat привет.txt → ls -l</label></li>
+          <li><label><input type="checkbox" value="case"> touch Кот.txt кот.txt → ls. Сколько файлов? А в Windows так можно?</label></li>
+          <li><label><input type="checkbox" value="apt"> sudo apt update → sudo apt install cowsay → cowsay Привет. (Если нет интернета, учитель покажет на своём компьютере)</label></li>
+          <li><label><input type="checkbox" value="script"> echo echo Я скрипт &gt; s.sh → ./s.sh (что ответил терминал?) → chmod +x s.sh → ./s.sh</label></li>
+          <li><label><input type="checkbox" value="phone"> Телефон (свой или учителя): Настройки → О телефоне → версия Android и версия ядра. Разрешения одного приложения: что ему разрешено?</label></li>
+          <li><label><input type="checkbox" value="compare"> Летописец заполнил таблицу: команда Windows → команда Linux для dir, type, copy, del, cls</label></li>
+        </ol>
+        <div class="cl-btns">
+          <button type="button" class="btn ghost" data-print="checklist">Распечатать</button>
+          <button type="button" class="btn ghost" data-checklist-reset>Снять все галочки</button>
+        </div>
+      </div>
+      <p>Летописец, покажите учителю экран терминала с <span class="mono">ls -l</span> в папке урок11 и корову из cowsay: по ним видно всю работу.</p>
+    </section>
+
+    <!-- Теория 4 -->
+    <section class="block" id="t4" data-stage="4">
+      <div class="story" data-story="l11-raid"></div>
+      <span class="block-label">Теория 4 · 20 мин</span>
+      <h2>Как системы уживаются вместе</h2>
+
+      <h3>Почему программа не переходит в другую систему</h3>
+      <p>Несовместим не всегда врёт: программа для Windows и правда не запустится на Mac или телефоне. Три причины:</p>
+      <ol>
+        <li><b>Разный формат файла программы.</b> В Windows программа это файл PE (.exe, начинается с букв MZ, помнишь урок 10?). В Linux формат ELF, в macOS Mach-O. Система просто не понимает «чужой» файл.</li>
+        <li><b>Разные «услуги» системы.</b> Программа всё время просит ОС: «нарисуй окно», «открой файл», «поиграй звук». Такие просьбы называются <dfn data-g="api">API</dfn>, и у каждой системы они свои. Программа для Windows просит на языке Windows, и macOS её не понимает.</li>
+        <li><b>Разный процессор.</b> Компьютеры чаще работают на процессорах x86 (Intel, AMD), телефоны и новые Mac на ARM. Команды процессора у них разные. Подробно в уроке 16.</li>
+      </ol>
+
+      <h3>Мосты между мирами</h3>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Мост</th><th>Как работает</th><th>Пример</th></tr></thead>
+          <tbody>
+            <tr class="ok"><td><b>Версия для своей ОС</b></td><td>Разработчики выпускают программу несколько раз, для каждой системы</td><td>Telegram, Chrome, Minecraft, Steam</td></tr>
+            <tr class="ok"><td><b>Браузер</b></td><td>Веб-приложение работает в любом браузере на любой системе</td><td>Google Документы, VK, YouTube, этот сайт</td></tr>
+            <tr><td><b><dfn data-g="vm">Виртуальная машина</dfn></b></td><td>Программа изображает целый компьютер, внутри него ставят другую ОС. Работает в окне</td><td>VirtualBox: Linux внутри Windows</td></tr>
+            <tr><td><b>Слой совместимости</b></td><td>Переводит просьбы программы с языка Windows на язык Linux на лету</td><td>Wine, Proton в Steam (игры Windows на Steam Deck)</td></tr>
+            <tr><td><b>Эмулятор</b></td><td>Притворяется другим устройством, даже с другим процессором</td><td>Эмулятор Android на компьютере, эмуляторы старых приставок</td></tr>
+            <tr><td><b>Две системы на одном ПК</b></td><td>При включении выбираешь, какую загрузить (меню загрузки, урок 6)</td><td>Windows и Ubuntu на одном ноутбуке</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Выбери файл и систему, посмотри, что будет:</p>
+      <div data-fx-compat></div>
+
+      <h3>Флешка для всех систем</h3>
+      <p>У каждой системы своя любимая <dfn data-g="fs">файловая система</dfn> (урок 7), и не все понимают друг друга:</p>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Файловая система</th><th>Windows</th><th>macOS</th><th>Linux</th><th>Android</th></tr></thead>
+          <tbody>
+            <tr><td><b>NTFS</b> (Windows)</td><td>✅</td><td>только читать</td><td>✅</td><td>часто нет</td></tr>
+            <tr><td><b>APFS</b> (Mac)</td><td>⛔</td><td>✅</td><td>⛔</td><td>⛔</td></tr>
+            <tr><td><b>ext4</b> (Linux)</td><td>⛔</td><td>⛔</td><td>✅</td><td>✅ (внутри)</td></tr>
+            <tr><td><b>FAT32</b></td><td>✅</td><td>✅</td><td>✅</td><td>✅, но файл не больше 4 ГБ</td></tr>
+            <tr class="ok"><td><b><dfn data-g="exfat">exFAT</dfn></b></td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Вывод: флешку, которую носишь между разными системами, форматируй в <b>exFAT</b>. Фото, музыка, видео, PDF, .docx открываются везде: это общие форматы файлов.</p>
+
+      <h3>Корона администратора в каждом мире</h3>
+      <p>Рутокрад охотится за правами администратора. В каждой системе они называются по-своему, а правило одно: <b>кто имеет права администратора, тот хозяин компьютера</b>.</p>
+      <div class="table-wrap">
+        <table class="tbl bios-safe">
+          <thead><tr><th>Система</th><th>Как зовут «главного»</th><th>Как система просит разрешения</th></tr></thead>
+          <tbody>
+            <tr><td>Windows</td><td>Администратор</td><td>Окно «Разрешить этому приложению вносить изменения?» (UAC)</td></tr>
+            <tr><td>Linux</td><td>root</td><td>sudo и твой пароль</td></tr>
+            <tr><td>macOS</td><td>Администратор</td><td>Пароль или отпечаток Touch ID</td></tr>
+            <tr><td>Android, iOS</td><td>Рута нет у пользователя вообще</td><td>Разрешения приложений: камера, контакты, SMS</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ol>
+        <li><b>Пароль администратора никому.</b> Ни «помощнику» в игре, ни «службе поддержки» в чате.</li>
+        <li><b>Программы только из магазинов и репозиториев</b>: Microsoft Store, App Store, Google Play, apt. С сайтов только с официального сайта разработчика.</li>
+        <li><b>Незнакомые команды и скрипты сначала читают</b> (cat), потом думают, и только потом запускают. Особенно с sudo.</li>
+        <li><b>Обновления ставят вовремя</b> во всех системах. Обновление закрывает дыры, через которые лезут вирусы.</li>
+        <li><b>Вирусы есть везде.</b> Миф «на Mac и Linux вирусов нет» неправда: их меньше, но они есть. А для Android вредных приложений очень много.</li>
+      </ol>
+
+      <h3>Какую систему выбрать</h3>
+      <ul>
+        <li><b>Игры:</b> Windows. Или Steam Deck на Linux.</li>
+        <li><b>Видео, музыка, дизайн:</b> macOS или Windows.</li>
+        <li><b>Программирование и серверы:</b> Linux (или macOS, которая тоже Unix).</li>
+        <li><b>Старый слабый компьютер:</b> лёгкий Linux (Linux Mint Xfce, Lubuntu) оживит его.</li>
+        <li><b>Школа и офис:</b> что угодно, лишь бы документы открывались. Браузер выручает всех.</li>
+      </ul>
+      <p>Хороший сисадмин не спорит, какая система лучше. Он знает все и выбирает под задачу.</p>
+
+      <div class="quiz" data-quiz>
+        <p class="q">Надо перенести фильм на 6 ГБ с Mac на компьютер с Windows и на Android-планшет. Как отформатировать флешку?</p>
+        <button data-ok>exFAT: его понимают все системы, и файлы больше 4 ГБ можно</button>
+        <button>FAT32: самая старая, значит, самая совместимая</button>
+        <button>APFS: Mac же главный</button>
+        <p class="quiz-why">FAT32 не поместит файл больше 4 ГБ. APFS не поймут Windows и Android. exFAT читают и пишут все четыре системы.</p>
+      </div>
+
+      <div class="hero-says">
+        <span class="hd-ava" data-hd="pin"></span>
+        <div class="bubble"><span class="who">Пин</span>
+          Пароль, магазин, «сначала прочитай», обновления. Четыре правила, и Рутокраду не достанется ни одна корона, в каком бы мире ты ни жил.</div>
+      </div>
+
+      <div class="lock-note"><p>Как поставить две системы на один компьютер. Что такое WSL. Почему Windows 10 «закончилась» в 2025 году.</p>
+        <div class="lock-open">
+        <p><b>Две системы</b> (dual boot): диск делят на разделы (урок 7), на один ставят Windows, на другой Linux. Загрузчик при включении спрашивает, какую систему запускать. Перед этим обязательно бэкап!</p>
+        <p><b>WSL</b> (Windows Subsystem for Linux) запускает настоящий Linux прямо внутри Windows 10 и 11. Программисты ставят так Ubuntu и работают в bash, не уходя из Windows.</p>
+        <p>У каждой версии ОС есть <b>срок поддержки</b>. Обычные Windows 10 перестали получать исправления безопасности 14 октября 2025 года, их владельцам советуют перейти на Windows 11 или Linux. Особые версии LTSC (как на учебном ПК) поддерживаются дольше. У Ubuntu LTS срок 5 лет, у Android-телефонов от 2 до 7 лет.</p>
+        </div></div>
+    </section>
+
+    <!-- Босс -->
+    <section class="block" id="boss" data-stage="4">
+      <span class="block-label game">Финальная битва · 15 мин</span>
+      <div class="minigame" data-config="l11-boss"></div>
+    </section>
+
+    <!-- Дома -->
+    <section class="block" id="homework" data-stage="5">
+      <div class="story" data-story="l11-finale"></div>
+      <span class="block-label home">Дома · около 1 часа</span>
+      <h2>Рейтинг, повторение и ДЗ</h2>
+
+      <h3>Рейтинг класса</h3>
+      <p class="muted">Очки из четырёх игр урока. Войди под своим ником и PIN-кодом от учителя.</p>
+      <div data-leaderboard="l11"></div>
+
+      <div class="panel">
+        <h3>Коротко</h3>
+        <ul>
+          <li>У всех ОС одни обязанности: ядро, процессы, память, драйверы, файлы, пользователи и права. Разные внешний вид, программы и хозяин.</li>
+          <li>Две семьи: Unix (1969) → macOS, iOS, а «как Unix» Linux и Android; DOS (1981) → Windows, с 1993 ядро NT. Отсюда «/» и регистр в Unix, «\» и C: в Windows.</li>
+          <li>Windows, macOS, iOS закрытые (лицензия). Linux открытый (open source), бесплатный, сотни дистрибутивов: Ubuntu, Mint, Debian, Fedora.</li>
+          <li>Linux: серверы, суперкомпьютеры, роутеры, телевизоры, Android. Дерево от корня /, дом /home/bit (~), настройки /etc. Регистр важен.</li>
+          <li>root главный пользователь. sudo выполняет команду с его правами по твоему паролю. Программы ставят из репозитория: sudo apt install имя.</li>
+          <li>bash: ls (dir), pwd, cd, cat (type), mkdir, touch, cp (copy), mv (move, ren), rm (del, навсегда), clear (cls). Скрытые файлы с точки, ls -a. Запуск: chmod +x и ./файл.</li>
+          <li>macOS только на Mac, внутри Unix. Меню 🍏, Dock, Finder, ⌘, .dmg и .app, дом /Users/bit. iOS закрытая, только App Store.</li>
+          <li>Android: ядро Linux, .apk, Google Play. Разрешения приложений проверять: Настройки → Приложения → Разрешения. Неизвестные источники не включать.</li>
+          <li>Программы не переходят между ОС: разные форматы (PE, ELF, Mach-O), API и процессоры. Мосты: своя версия, браузер, виртуальная машина, Wine и Proton, эмулятор.</li>
+          <li>Флешка для всех систем: exFAT. Пароль администратора никому, программы из магазинов, чужие скрипты сначала читать, обновлять всё.</li>
+        </ul>
+      </div>
+
+      <h3>Слова урока</h3>
+      <p class="muted">Все слова курса в <a href="../glossary.html?lesson=11">словарике</a>. Повтори эти:</p>
+      <div class="panel" data-glossary-lesson="11"></div>
+
+      <h3>Практика дома</h3>
+      <p>Делай задания <b>вместе со взрослыми</b>. Смотреть можно всё, а устанавливать программы, включать «неизвестные источники» и вводить пароли администратора без взрослых нельзя. Подробный конспект с ответами: <a href="../notes.html">конспекты для дома</a>.</p>
+      <ol>
+        <li><b>Перепись систем.</b> Составь таблицу всех умных устройств дома: устройство, операционная система, версия (если получится узнать). Какая система встречается чаще всего?</li>
+        <li><b>Версии.</b> Узнай версию Windows (Win + R → <span class="mono">winver</span>) и версию Android на телефоне (Настройки → О телефоне). Найди там же версию ядра Linux.</li>
+        <li><b>Разрешения.</b> Вместе со взрослым открой Настройки → Приложения на телефоне и проверь разрешения трёх приложений. Нашли что-то лишнее? Отключите.</li>
+        <li><b>Песочница bash.</b> На странице урока в песочнице выполни: <span class="mono">pwd</span>, <span class="mono">ls -a</span>, <span class="mono">cd Документы</span>, <span class="mono">cat план.txt</span>, <span class="mono">sudo apt install cowsay</span>, <span class="mono">cowsay Я умею Linux</span>.</li>
+        <li><b>Флешка.</b> Посмотри с взрослым, в какой файловой системе ваша флешка (Проводник → правой кнопкой по флешке → Свойства). Подойдёт ли она для Mac и телефона?</li>
+        <li><b>Игры.</b> Пройди все четыре игры урока ещё раз и подними результат в рейтинге.</li>
+      </ol>
+      <p class="muted">В ДЗ к этому уроку есть и вопросы по уроку 10 «Файлы, пути, командная строка».</p>
+      <div data-homework="hw-11"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap"><a href="10.html">← Урок 10</a> · <a href="../index.html">Все уроки</a> · <a href="../glossary.html">Словарик</a></div>
+  </footer>
+
+  <script src="../assets/js/course.js"></script>
+  <script src="../assets/js/forms.js"></script>
+  <script src="../assets/js/pixel.js"></script>
+  <script src="../assets/js/sprites-hd.js"></script>
+  <script src="../assets/js/sprites-s3.js"></script>
+  <script src="../assets/js/sprites-s3b.js"></script>
+  <script src="../assets/js/sprites-s3c.js"></script>
+  <script src="../assets/js/story.js"></script>
+  <script src="../assets/js/students.js"></script>
+  <script src="../assets/js/content/story11.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/lesson.js"></script>
+  <script src="../assets/js/glossary.js"></script>
+  <script src="../assets/js/leaderboard-config.js"></script>
+  <script src="../assets/js/leaderboard.js"></script>
+  <script src="../assets/js/games/engine.js"></script>
+  <script src="../assets/js/games/types.js"></script>
+  <script src="../assets/js/games/arena.js"></script>
+  <script src="../assets/js/games/arena-os.js"></script>
+  <script src="../assets/js/os-widgets.js"></script>
+  <script src="../assets/js/games/arena-battle.js"></script>
+  <script src="../assets/js/games/arena-files.js"></script>
+  <script src="../assets/js/games/arena-linux.js"></script>
+  <script src="../assets/js/content/lesson11.js"></script>
+  <script src="../assets/js/os11-widgets.js"></script>
+</body>
+</html>

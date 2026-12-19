@@ -60,6 +60,10 @@ var MAX_SCORE = {
   "l10-paths": 20000,
   "l10-term": 25000,
   "l10-boss": 25000,
+  "l11-os": 20000,
+  "l11-bash": 25000,
+  "l11-desk": 20000,
+  "l11-boss": 25000,
 };
 // Какие игры входят в урок (для «Общего зачёта» по уроку).
 var LESSONS = {
@@ -69,6 +73,7 @@ var LESSONS = {
   l08: ["l08-pick", "l08-setup", "l08-drivers", "l08-boss"],
   l09: ["l09-layers", "l09-sched", "l09-tasks", "l09-boss"],
   l10: ["l10-ext", "l10-paths", "l10-term", "l10-boss"],
+  l11: ["l11-os", "l11-bash", "l11-desk", "l11-boss"],
 };
 var MIN_SECONDS = 15;    // не чаще одной отправки за столько секунд на ученика
 var MAX_PIN_FAILS = 5;   // столько неверных PIN за 10 минут, потом пауза

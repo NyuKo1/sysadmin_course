@@ -41,4 +41,10 @@ window.LEADERBOARD_GAMES = {
     { id: "l10-term", title: "Терминал" },
     { id: "l10-boss", title: "Босс" },
   ],
+  l11: [
+    { id: "l11-os", title: "Несовместим" },
+    { id: "l11-bash", title: "Терминал Linux" },
+    { id: "l11-desk", title: "Рабочие столы" },
+    { id: "l11-boss", title: "Босс" },
+  ],
 };
