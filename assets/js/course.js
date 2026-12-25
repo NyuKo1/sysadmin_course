@@ -21,7 +21,7 @@ window.COURSE = [
     { n: 9, title: "Что такое ОС", file: "lessons/09.html", pass: "96e8d210", secret: "+BjbJ2sY2yCeEtoeMRXbLaUk2xjXFQ==", buildPass: "7a1bf78c", buildSecret: "krZMYASFTG3MtExgf7dNUSd8S3lZu0x/", season: 3 },
     { n: 10, title: "Файлы, пути, командная строка", file: "lessons/10.html", pass: "1cf684ca", secret: "n+GX6DDjltH45pbWa+qX6krfl+k=", buildPass: "9df1f6fc", buildSecret: "3N1lrE/UZaPi12WgFdZlpRHvld/SszfeZrMLwMO1BQ==", season: 3 },
     { n: 11, title: "Windows, Linux, macOS, Android", file: "lessons/11.html", pass: "11289346", secret: "9wMY7UQHGOedDRjvagA=", buildPass: "636da671", buildSecret: "NHC2gYNxto9vV7aP/F62ig==", season: 3 },
-    { n: 12, title: "Как устроены приложения и игры" },
+    { n: 12, title: "Как устроены приложения и игры", file: "lessons/12.html", pass: "f289a088", secret: "WEX128tN9dd/dfTtkU71yg==", buildPass: "6a21fb48", buildSecret: "UuWtQcXVrHI=", season: 3 },
   ]},
   { month: 4, title: "Программирование и дизайн", district: "Пиксельный квартал", lessons: [
     { n: 13, title: "Как из 0 и 1 получается картинка" },

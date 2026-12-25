@@ -60,6 +60,8 @@
 //            ok: всё спасено)
 //   Урок 11: bg worlds (площадь четырёх миров: порталы Windows, Linux, macOS, Android; варианты rut: Рутокрад
 //            крадёт короны-права, red: тревога, ok: все миры дружат), term:linux (терминал Ubuntu, фиолетовый)
+//   Урок 12: bg arcade (студия Джоя: игровые автоматы, большой экран с игрой, счётчик FPS; варианты lag: Лагозавр,
+//            кадры рвутся и тормозят, ok: 60 FPS и салют)
 //
 // Сцена живёт в логических пикселях: ширина всегда 320, видимая высота 180 (1u = ширина / 320).
 // Фон, герои и тени масштабируются вместе. Пузыри реплик живут в настоящих пикселях,
@@ -91,7 +93,7 @@
     glitch: { from: 5, to: 8, eyes: "ry", fur: "v" },
   };
   // Линия земли (логические пиксели от верха кадра 0..180) для каждого фона.
-  const GROUND = { street: 168, tower: 164, servers: 166, ram: 168, warehouse: 166, monitor: 172, boot: 172, lab: 168, kernel: 166, desktop: 166, cpu: 166, files: 166, term: 166, worlds: 166 };
+  const GROUND = { street: 168, tower: 164, servers: 166, ram: 168, warehouse: 166, monitor: 172, boot: 172, lab: 168, kernel: 166, desktop: 166, cpu: 166, files: 166, term: 166, worlds: 166, arcade: 166 };
 
   function store(k, v) {
     try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
@@ -315,6 +317,10 @@
       pin: () => tone(700 + Math.random() * 160, 0.045, "square", 0.035, 520, 0, 2400),
       nesov: () => { const f = 300 + Math.random() * 60; tone(f, 0.06, "square", 0.03); tone(f * 1.41, 0.06, "square", 0.025); },
       rutok: () => { hiss(0.05, "bandpass", 2500, 0, 0.05, 0, true); if (Math.random() < 0.4) tone(2600 + Math.random() * 600, 0.03, "sine", 0.025); },
+      // Урок 12: Джой (чиптюн-пиканье), Нетфайл (пустое эхо), Лагозавр (рык, который заедает)
+      joy: (() => { let t = 0; return () => { t = (t + 1) % 3; tone([660, 880, 990][t], 0.04, "square", 0.035, 0, 0, 3000); }; })(),
+      netf: () => tone(520 + Math.random() * 60, 0.09, "sine", 0.035, 360, 0, 1800),
+      lagoz: () => { const f = 80 + Math.random() * 40; tone(f, 0.05, "sawtooth", 0.05, 0, 0, 600); if (Math.random() < 0.5) tone(f, 0.05, "sawtooth", 0.05, 0, 0.09, 600); },
     };
     return {
       unlock,
@@ -1019,6 +1025,39 @@
       if (rut) for (let i = 0; i < 6; i++) s += R(fl(20 + rand() * 280), fl(30 + rand() * 90), 4, 4, "#ff3b5c", anim(rand, "st-blink-slow", 1, 2));
       s += R(0, gy, W, H - gy, rut ? "#140a14" : "#121a2a") + R(0, gy, W, 2, rut ? "#ff4d6d" : "#5fa8ff");
       for (let x = 4; x < W; x += 20) s += R(x, gy + 5, 12, 2, rut ? "#2a1020" : "#1d2a44");
+      return s;
+    },
+  });
+
+  // ---------- Урок 12: игровая студия ----------
+  Object.assign(BG, {
+    // Студия Джоя: ряд игровых автоматов, огромный экран с пиксельной игрой и счётчиком FPS, гирлянды.
+    // Варианты: lag (Лагозавр: экран рвётся полосами, FPS 7, красная тревога), ok (60 FPS, салют из монет).
+    arcade(v) {
+      const rand = rng(61), lag = v === "lag", ok = v === "ok", gy = 166;
+      let s = R(0, TOP, W, H - TOP, lag ? "#140818" : "#0c0f26") + R(0, TOP, W, H - TOP, pat("glow", lag ? "#4a1030" : ok ? "#1a5a3a" : "#2a2a6a"), 'opacity=".8"');
+      // гирлянда
+      for (let x = 6; x < W; x += 14) s += C(x, 8 + (x % 28 ? 3 : 0), 2, ["#ff5c7a", "#ffe066", "#5cff8a", "#6cc7ff"][(x / 14) % 4 | 0], anim(rand, "st-blink-slow", 1, 2));
+      // большой экран
+      s += R(84, 18, 152, 92, "#1a1d24") + R(88, 22, 144, 80, lag ? "#2a0a1a" : "#10163a");
+      s += R(88, 84, 144, 18, lag ? "#5a1030" : "#2a7a3a");
+      for (let x = 92; x < 230; x += 16) s += R(x, 84, 8, 3, lag ? "#ff4dcf" : "#5cff8a");
+      s += `<g class="st-bob">` + R(120, 70, 10, 14, "#5b6cff") + R(122, 72, 6, 4, "#1a1f3a") + R(123, 73, 1, 2, "#5cff8a") + R(126, 73, 1, 2, "#5cff8a") + "</g>";
+      for (let i = 0; i < 5; i++) s += R(146 + i * 16, 56 - (i % 2) * 10, 6, 6, "#ffd84a", anim(rand, "st-bob", 1, 2));
+      s += R(204, 76, 12, 8, "#c9d1de");
+      if (lag) for (let i = 0; i < 6; i++) { const y = 26 + i * 13; s += R(88 + (i % 2 ? 10 : -6), y, 144, 4, ["#ff4dcf", "#5ff3ff", "#ffe066"][i % 3], `opacity=".55" class="st-blink"`); }
+      s += R(92, 25, 42, 9, "#000000", 'opacity=".55"') + T(94, 32, lag ? "FPS 7" : "FPS 60", 7, lag ? "#ff5c7a" : "#5cff8a", lag ? 'class="st-blink"' : "");
+      s += R(186, 25, 42, 9, "#000000", 'opacity=".55"') + T(188, 32, lag ? "PING 900" : "PING 24", 7, lag ? "#ff5c7a" : "#6cc7ff");
+      // игровые автоматы
+      [[8, "#ff5c7a"], [44, "#6cc7ff"], [246, "#ffe066"], [282, "#c58bff"]].forEach(([x, c], i) => {
+        s += R(x, 96, 30, gy - 96, "#23264a") + R(x, 96, 30, 6, c) + R(x + 4, 106, 22, 18, lag && i % 2 ? "#3a0a1a" : "#0a0f1c");
+        s += R(x + 7, 110, 6, 6, c, anim(rand, "st-blink-slow", 1, 3)) + R(x + 15, 116, 6, 4, "#5cff8a");
+        s += R(x + 4, 130, 22, 6, "#14161c") + C(x + 10, 131, 2, "#ff5c7a") + C(x + 20, 133, 2, "#ffe066");
+      });
+      if (ok) for (let i = 0; i < 16; i++) s += C(fl(20 + rand() * 280), fl(-60 + rand() * 120), 3, "#ffd84a", anim(rand, "st-rain", 2, 3));
+      if (lag) for (let i = 0; i < 10; i++) s += R(fl(rand() * 300), fl(rand() * 160), fl(6 + rand() * 20), 3, ["#ff4dcf", "#5ff3ff"][i % 2], anim(rand, "st-blink", 1, 2));
+      s += R(0, gy, W, H - gy, lag ? "#1a0a14" : "#141838") + R(0, gy, W, 2, lag ? "#ff4dcf" : "#9aa6ff");
+      for (let x = 0; x < W; x += 16) s += R(x, gy + 4, 8, 8, (x / 16) % 2 ? "#1c2050" : "#23285e");
       return s;
     },
   });

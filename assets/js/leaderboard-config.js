@@ -47,4 +47,10 @@ window.LEADERBOARD_GAMES = {
     { id: "l11-desk", title: "Рабочие столы" },
     { id: "l11-boss", title: "Босс" },
   ],
+  l12: [
+    { id: "l12-app", title: "Нетфайл" },
+    { id: "l12-loop", title: "Собери игру" },
+    { id: "l12-pc", title: "Доктор игр" },
+    { id: "l12-boss", title: "Босс" },
+  ],
 };

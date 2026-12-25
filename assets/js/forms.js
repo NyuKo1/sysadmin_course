@@ -12,4 +12,7 @@ window.FORMS = {
   'hw-08': 'https://docs.google.com/forms/d/e/1FAIpQLSdueuYlTUcqcak8zhk6GqwTFu_FARQo3N44bKO2RW_jHwf0RQ/viewform',
   'exam-m2': 'https://docs.google.com/forms/d/e/1FAIpQLSeiwro4SuyX8Z0QUcEG0tWoAzj6xMEcwPMvy6W_GP8R-WApqg/viewform',
   'hw-10': 'https://docs.google.com/forms/d/e/1FAIpQLSdp6UiMIaPQKgqkhHmQpAkDc3yZdi8NulsSj9y2Foq4bnzhTA/viewform',
+  'hw-11': 'https://docs.google.com/forms/d/e/1FAIpQLSeN6EAt94T745z2jTqTbKhLyuOFjjLhthKL2TQgMFkuRpbgWg/viewform',
+  'hw-12': 'https://docs.google.com/forms/d/e/1FAIpQLSe-z2e9Vn3QhRN5wkqjkXa7_SquoRVZCk1sh-ANEX9hossH2w/viewform',
+  'exam-m3': 'https://docs.google.com/forms/d/e/1FAIpQLScxypmlUe1q0EK8QO9y0zmJflN4YtXpDbXArwv4xZX6RQs8sg/viewform',
 };
