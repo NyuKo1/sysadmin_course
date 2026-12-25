@@ -1,0 +1,190 @@
+/* Город Памятьвиль: город на весь экран, окна поверх. Префикс .cy- */
+.cy-body { margin: 0; overflow: hidden; background: #0d1210; overscroll-behavior: none; }
+.cy-root {
+  position: fixed; inset: 0; overflow: hidden; touch-action: none;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  font-family: var(--sans); color: var(--text); background: #0d1210;
+}
+.cy-root:not(.ready)::after {
+  content: "Строим город…"; position: absolute; inset: 0; display: grid; place-items: center;
+  font: 700 18px var(--mono); color: var(--copper);
+}
+.cy-canvas { position: absolute; inset: 0; display: block; image-rendering: pixelated; image-rendering: crisp-edges; outline: none; cursor: pointer; }
+
+/* верхняя панель */
+.cy-top {
+  position: absolute; z-index: 5; left: 8px; right: 8px; top: max(8px, env(safe-area-inset-top));
+  display: flex; gap: 6px; align-items: center; pointer-events: none;
+}
+.cy-top > * { pointer-events: auto; }
+.cy-sp { flex: 1; }
+.cy-btn, .cy-chip {
+  height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16);
+  background: rgba(20,22,28,.8); color: #fff; cursor: pointer; text-decoration: none;
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.cy-btn { width: 40px; display: grid; place-items: center; font-size: 18px; line-height: 1; padding: 0; }
+.cy-chip { display: flex; gap: 12px; align-items: center; padding: 0 12px; font: 700 15px var(--mono); }
+.cy-chip b:first-child { color: #ffe066; }
+.cy-chip b:last-child { color: #8fdcff; }
+.cy-btn:hover, .cy-chip:hover { border-color: var(--copper); }
+
+.cy-mini {
+  position: absolute; z-index: 4; right: 8px; top: calc(max(8px, env(safe-area-inset-top)) + 48px);
+  width: 110px; height: 101px; border-radius: 8px; border: 2px solid rgba(255,255,255,.22);
+  image-rendering: pixelated; cursor: pointer; background: #0d1210; opacity: .94;
+}
+
+/* название района */
+.cy-title { position: absolute; z-index: 4; left: 50%; top: 24%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; opacity: 0; white-space: nowrap; }
+.cy-title.show { animation: cyTitle 2.6s ease forwards; }
+.cy-title b { display: block; font: 800 clamp(26px, 6vw, 50px)/1.1 var(--sans); color: #fff; text-shadow: 0 3px 0 #000, 0 0 22px rgba(0,0,0,.7); }
+.cy-title span { font: 700 13px var(--mono); color: var(--copper); text-transform: uppercase; letter-spacing: .25em; text-shadow: 0 2px 0 #000; }
+@keyframes cyTitle { 0% { opacity: 0; transform: translate(-50%, -30%); } 14% { opacity: 1; transform: translate(-50%, -50%); } 78% { opacity: 1; } 100% { opacity: 0; } }
+
+/* всплывашки */
+.cy-toasts { position: absolute; z-index: 6; top: calc(max(8px, env(safe-area-inset-top)) + 50px); left: 50%; transform: translateX(-50%); display: grid; gap: 6px; width: min(80vw, 420px); pointer-events: none; }
+.cy-toast { background: rgba(20,22,28,.92); color: #fff; border: 2px solid rgba(255,255,255,.18); border-radius: 10px; padding: 8px 12px; font: 700 14px var(--sans); text-align: center; animation: cyIn .25s ease; transition: opacity .5s, transform .5s; }
+.cy-toast.bit { border-color: #ffe066; color: #ffe066; }
+.cy-toast.badge { border-color: #5cf29a; color: #5cf29a; }
+.cy-toast.out { opacity: 0; transform: translateY(-8px); }
+@keyframes cyIn { from { opacity: 0; transform: translateY(-8px) scale(.96); } }
+
+/* кнопка действия и джойстик */
+.cy-act {
+  position: absolute; z-index: 5; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom));
+  min-width: 112px; height: 58px; padding: 0 18px; border-radius: 30px; border: 0;
+  background: #ffe066; color: #14161c; font: 800 17px var(--sans); cursor: pointer;
+  box-shadow: 0 5px 0 #a8741f, 0 8px 20px rgba(0,0,0,.4); animation: cyPop .25s ease;
+}
+.cy-act:active { transform: translateY(3px); box-shadow: 0 2px 0 #a8741f; }
+@keyframes cyPop { from { transform: scale(.7); opacity: 0; } }
+.cy-joy { position: absolute; z-index: 3; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); background: rgba(255,255,255,.08); pointer-events: none; }
+.cy-joy span { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: rgba(255,255,255,.55); }
+
+/* диалог */
+.cy-dlg {
+  position: absolute; z-index: 7; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: min(96vw, 780px); display: flex; gap: 12px; align-items: flex-start;
+  background: #14161c; border: 3px solid var(--copper); border-radius: 12px; padding: 12px; color: #fff;
+  box-shadow: 0 6px 0 rgba(0,0,0,.5), 0 12px 32px rgba(0,0,0,.5); cursor: pointer; animation: cyUp .2s ease;
+}
+@keyframes cyUp { from { transform: translate(-50%, 16px); opacity: 0; } }
+.cy-dlg-ava { flex: none; width: 76px; height: 92px; background: #1d2a23; border-radius: 8px; display: grid; place-items: end center; padding: 4px; }
+.cy-dlg-ava svg { width: 66px; height: auto; max-height: 84px; }
+.cy-dlg-ava[hidden] { display: none; }
+.cy-dlg-body { flex: 1; min-width: 0; }
+.cy-dlg-name { font: 800 13px var(--mono); color: var(--copper); text-transform: uppercase; letter-spacing: .06em; }
+.cy-dlg-text { margin: 4px 0 0; font: 17px/1.45 var(--sans); min-height: 2.9em; white-space: pre-line; }
+.cy-dlg-opts { display: grid; gap: 6px; margin-top: 8px; }
+.cy-dlg-opts:empty { display: none; }
+.cy-opt {
+  text-align: left; background: #1d2a23; color: #fff; border: 2px solid #2a3b32; border-radius: 9px;
+  padding: 9px 10px; font: 600 15px/1.3 var(--sans); cursor: pointer; display: flex; gap: 9px; align-items: center;
+}
+.cy-opt:hover, .cy-opt:focus-visible { border-color: #5cf29a; outline: none; background: #213328; }
+.cy-opt.main { border-color: var(--copper); }
+.cy-opt kbd { flex: none; font: 700 12px var(--mono); background: #2a3b32; border-radius: 4px; padding: 1px 6px; color: #9bb0a4; }
+.cy-dlg-next { flex: none; align-self: flex-end; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--copper); color: #14161c; font-size: 15px; cursor: pointer; animation: cyBob 1s ease-in-out infinite; }
+.cy-dlg-next[hidden] { display: none; }
+@keyframes cyBob { 50% { transform: translateY(-3px); } }
+
+/* панели */
+.cy-panel { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 12px; background: rgba(5,8,7,.62); animation: cyFade .2s ease; }
+.cy-panel[hidden] { display: none; }
+@keyframes cyFade { from { opacity: 0; } }
+.cy-card { position: relative; width: min(96vw, 740px); max-height: calc(100% - 16px); overflow: auto; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 18px 18px 20px; -webkit-user-select: text; user-select: text; }
+.cy-card h2 { margin: 0 40px 6px 0; font-size: 22px; }
+.cy-card h3 { margin: 16px 0 8px; font-size: 15px; color: var(--copper); font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+.cy-card p { margin: 0 0 10px; }
+.cy-x { position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font-size: 15px; cursor: pointer; z-index: 2; }
+
+.cy-who { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.cy-who.small { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); }
+.cy-whob { background: var(--panel-2); border: 2px solid var(--line); border-radius: 10px; padding: 8px 4px 6px; color: var(--text); cursor: pointer; display: grid; justify-items: center; gap: 3px; font: 700 13px var(--sans); min-height: 60px; align-content: end; }
+.cy-whob:hover { border-color: var(--c, var(--copper)); }
+.cy-whob.on { border-color: var(--c, var(--copper)); box-shadow: inset 0 0 0 2px var(--c, var(--copper)); }
+.cy-whob b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cy-whob i { font-style: normal; font-size: 11px; color: var(--muted); }
+.cy-ava svg { width: 48px; height: 58px; display: block; }
+.cy-who.small .cy-ava svg { width: 40px; height: 48px; }
+.cy-guest { display: grid; gap: 8px; }
+.cy-guest input { font: 600 16px var(--sans); padding: 10px 12px; border-radius: 8px; border: 2px solid var(--line); background: var(--bg-2); color: var(--text); max-width: 260px; }
+
+.cy-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.cy-badge { position: relative; display: flex; gap: 8px; align-items: center; text-align: left; padding: 8px; border-radius: 8px; border: 2px dashed var(--line); background: var(--bg-2); color: var(--muted); cursor: pointer; font: 600 13px var(--sans); }
+.cy-badge b { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--panel-2); font: 800 14px var(--mono); }
+.cy-badge.on { border-style: solid; border-color: #5cf29a; color: var(--text); }
+.cy-badge.on b { background: #ffe066; color: #14161c; box-shadow: 0 0 0 2px #a8741f; }
+.cy-badge i { position: absolute; right: 8px; top: 4px; font-style: normal; color: #ffe066; }
+.cy-bits { display: flex; gap: 6px; flex-wrap: wrap; }
+.cy-bit { width: 34px; height: 40px; border-radius: 6px; display: grid; place-items: center; font: 800 20px var(--mono); background: var(--bg-2); border: 2px dashed var(--line); color: var(--line); }
+.cy-bit.on { background: #ffe066; color: #a8741f; border: 2px solid #a8741f; }
+.cy-hints { margin: 10px 0 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+.cy-crown { color: #ffe066; font-weight: 700; margin-top: 8px; }
+
+.cy-map { position: relative; width: min(100%, calc((100dvh - 190px) * 400 / 368)); min-width: 260px; margin: 0 auto; }
+.cy-map canvas { width: 100%; height: auto; display: block; border-radius: 8px; image-rendering: pixelated; }
+.cy-pins { position: absolute; inset: 0; }
+.cy-dname { position: absolute; transform: translate(-50%, -50%); font: 800 12px var(--sans); color: #fff; text-shadow: 0 1px 0 #000, 0 0 6px #000; text-align: center; pointer-events: none; white-space: nowrap; }
+.cy-dname.off { color: #b9b4c8; }
+.cy-dname i { display: block; font: 600 10px var(--mono); font-style: normal; color: var(--copper); }
+.cy-pin { position: absolute; transform: translate(-50%, -100%); width: 26px; height: 26px; border-radius: 50% 50% 50% 0; rotate: -45deg; border: 2px solid #14161c; background: var(--copper); color: #14161c; font: 800 11px var(--mono); cursor: pointer; padding: 0; }
+.cy-pin { rotate: none; border-radius: 50%; }
+.cy-pin.on { background: #5cf29a; }
+.cy-pin.home { background: #ff8fe0; font-size: 14px; }
+
+.cy-menu { display: grid; gap: 8px; }
+.cy-menu .btn { width: 100%; text-align: left; }
+.cy-menu .danger { color: var(--red); border-color: rgba(255,107,107,.4); }
+
+/* терминал */
+.cy-p-term .cy-card { background: #070b09; border-color: #2f7a50; padding: 14px; }
+.cy-term { font: 14px/1.45 var(--mono); color: #b6ffcf; display: grid; gap: 6px; }
+.cy-out { min-height: 200px; max-height: 52vh; overflow: auto; padding-right: 30px; }
+.cy-out pre { margin: 0 0 4px; white-space: pre-wrap; word-break: break-word; font: inherit; }
+.cy-out .cmd { color: #e6efe9; }
+.cy-out .err { color: #ff8f8f; }
+.cy-out .ok { color: #5cf29a; }
+.cy-out .dim { color: #6f8f7c; }
+.cy-out .cy-sl { white-space: pre; overflow: hidden; color: #ffe066; font-size: 11px; line-height: 1.15; }
+.cy-p-term .cy-card { overflow-x: hidden; }
+.cy-in { display: flex; flex-wrap: wrap; gap: 0; align-items: center; }
+.cy-ps { color: #5cf29a; white-space: normal; overflow-wrap: anywhere; }
+.cy-in input { flex: 1; min-width: 120px; background: transparent; border: 0; outline: none; color: #e6efe9; font: inherit; caret-color: #5cf29a; padding: 6px 0; }
+
+/* игровой автомат */
+.cy-p-arcade .cy-card { width: min(96vw, 400px); background: #1f1036; border-color: #ff3df0; }
+.cy-arc { display: grid; gap: 8px; justify-items: center; }
+.cy-arc-top { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; font: 700 14px var(--mono); color: #ffe066; padding-right: 30px; }
+.cy-arc canvas { width: min(80vw, 320px); height: auto; aspect-ratio: 240 / 300; image-rendering: pixelated; border-radius: 8px; border: 2px solid #5b2bb0; touch-action: none; }
+.cy-arc-reg { min-height: 30px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.cy-reg { display: inline-flex; gap: 3px; }
+.cy-reg i { font: 800 16px var(--mono); font-style: normal; width: 22px; height: 26px; display: grid; place-items: center; border-radius: 4px; background: #14102a; color: #5a4a7a; }
+.cy-reg i.one { background: #ffe066; color: #7a4c12; }
+.cy-reg i.zero { background: #6cc7ff; color: #14304a; }
+.cy-dec { font: 700 14px var(--mono); color: #5cf29a; }
+.cy-arc-help { text-align: center; font-size: 13px; margin: 0; }
+
+.cy-flash { position: absolute; inset: 0; z-index: 9; background: #fff; pointer-events: none; opacity: 0; }
+.cy-flash.go { animation: cyFlash .45s ease; }
+@keyframes cyFlash { 0% { opacity: .9; } 100% { opacity: 0; } }
+
+@media (max-width: 640px) {
+  .cy-dlg { gap: 8px; padding: 10px; border-width: 2px; }
+  .cy-dlg-ava { width: 54px; height: 66px; }
+  .cy-dlg-ava svg { width: 46px; }
+  .cy-dlg-text { font-size: 15px; }
+  .cy-opt { font-size: 14px; padding: 8px; }
+  .cy-mini { width: 84px; height: 77px; }
+  .cy-chip { padding: 0 10px; gap: 8px; font-size: 13px; }
+  .cy-card { padding: 14px; }
+  .cy-card h2 { font-size: 19px; }
+  .cy-dlg-next { width: 34px; height: 34px; }
+  .cy-term { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cy-title.show { animation-duration: .01s; opacity: 1; }
+  .cy-dlg-next, .cy-act { animation: none; }
+}
+.cy-root [hidden] { display: none !important; }

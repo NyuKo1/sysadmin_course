@@ -2763,3 +2763,21 @@ main .table-wrap td, main .table-wrap th { overflow-wrap: normal; }
   .gl-items, .gl-slots { grid-template-columns: 1fr; }
   .meme-game { grid-template-columns: 1fr; }
 }
+
+/* Прогулка по Памятьвилю: карточка на главной */
+.city-card { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0; margin: 8px 0 28px; color: var(--text); text-decoration: none; background: var(--panel); border: 2px solid var(--copper); border-radius: var(--radius); overflow: hidden; box-shadow: 0 0 0 0 rgba(224,164,88,.5); animation: city-glow 2.6s ease-in-out infinite; }
+.city-card:hover { color: var(--text); border-color: #ffe066; }
+.city-card-pic { position: relative; display: block; min-height: 180px; background: #3f8f4c; overflow: hidden; }
+.city-card-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; image-rendering: pixelated; transition: transform .6s ease; }
+.city-card:hover .city-card-pic img { transform: scale(1.06); }
+.city-card-txt { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; font-size: 15px; line-height: 1.45; }
+.city-card-txt b { color: #ffe066; font-size: 24px; line-height: 1.15; }
+.city-card-txt .btn { align-self: flex-start; margin-top: 4px; }
+.city-new { align-self: flex-start; font: 800 12px var(--mono); text-transform: uppercase; letter-spacing: .12em; color: #14161c; background: #5cf29a; border-radius: 999px; padding: 3px 10px; animation: city-new 1.2s ease-in-out infinite; }
+@keyframes city-glow { 50% { box-shadow: 0 0 22px 2px rgba(224,164,88,.35); } }
+@keyframes city-new { 50% { transform: scale(1.08); } }
+@media (max-width: 720px) {
+  .city-card { grid-template-columns: 1fr; }
+  .city-card-pic { min-height: 0; aspect-ratio: 16 / 8; }
+}
+@media (prefers-reduced-motion: reduce) { .city-card, .city-new { animation: none; } }
