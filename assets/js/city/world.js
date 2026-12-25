@@ -112,6 +112,10 @@
     prop("bench", 600, 444); prop("bench", 712, 444); prop("bench", 600, 628); prop("bench", 712, 628);
     [[544, 424], [768, 424], [544, 636], [768, 636], [624, 420], [688, 420]].forEach(([x, y]) => prop("lamp", x, y));
     prop("flowerbed", 560, 584); prop("flowerbed", 752, 584);
+    // Новый год: ёлка с подарками на площади (с 15 декабря по 15 января)
+    const now = new Date(), mo = now.getMonth(), dd = now.getDate();
+    const winter = (mo === 11 && dd >= 15) || (mo === 0 && dd <= 15);
+    if (winter) { prop("xmasTree", 728, 560); hot.push({ kind: "gift", x: 728, y: 572, r: 24 }); }
 
     // ---------- Процессорск: уроки 5–8 ----------
     building(B.factory(), 66, 31, { lesson: 5, label: "Сборочный цех", url: lessonUrl(5), sub: "Урок 5 · " + L(5).title });
@@ -220,6 +224,6 @@
     // земля без прохода
     for (let i = 0; i < W * H; i++) if (!A.WALK[ground[i]]) block[i] = 1;
 
-    return { W, H, T, ground, block, objs, hot, lanes, districts, bits, houses, statue, school, at, free };
+    return { W, H, T, ground, block, objs, hot, lanes, districts, bits, houses, statue, school, at, free, winter };
   }
 })();

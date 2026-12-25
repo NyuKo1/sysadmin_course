@@ -435,6 +435,28 @@
     P.r(10, 31, 36, 1, C.stoneD);
   }, { solid: [-24, -12, 48, 12], anim: "fountain", light: [0, -20, 30] });
 
+  PROPS.xmasTree = () => mk(48, 70, 24, 67, (P) => { // новогодняя ёлка с подарками
+    P.ell(24, 66, 20, 3, "rgba(0,0,0,0.25)");
+    P.r(21, 54, 6, 10, C.woodD); P.r(22, 54, 3, 10, C.wood);
+    const tiers = [[56, 20], [44, 16], [32, 12], [21, 8]];
+    tiers.forEach(([y, w], i) => {
+      for (let k = 0; k < 14; k++) {
+        const ww = Math.round(w * ((k + 2) / 15));
+        P.r(24 - ww, y - 13 + k, ww * 2 + 1, 1, k === 13 ? "#123a1c" : i % 2 ? "#2f7a3d" : "#256b33");
+        P.p(24 - ww, y - 13 + k, "#1a4d25"); P.p(24 + ww, y - 13 + k, "#1a4d25");
+        if (k > 2 && k < 12 && k % 3 === 0) P.p(24 - ww + 2, y - 13 + k, "#4aa35a");
+      }
+      for (let x = -w; x <= w; x += 3) P.p(24 + x, y, "#e8f4ff"); // снег на ветках
+    });
+    // гирлянда (огоньки рисуются анимацией) и игрушки
+    [[18, 30, "#ff6b6b"], [30, 38, "#6cc7ff"], [14, 48, "#ffe066"], [33, 50, "#ff8fe0"], [24, 23, "#5cf29a"], [20, 42, "#c58bff"]].forEach(([x, y, c]) => { P.r(x, y, 3, 3, c); P.p(x, y, "#ffffff"); });
+    // звезда
+    P.r(23, 1, 3, 7, "#ffd23f"); P.r(21, 3, 7, 3, "#ffd23f"); P.p(24, 0, "#ffe58f"); P.p(24, 3, "#ffffff");
+    // подарки
+    const box = (x, y, w, h, c, r) => { P.r(x, y, w, h, A.shade(c, 0.7)); P.r(x, y, w - 1, h - 1, c); P.r(x + Math.floor(w / 2) - 1, y, 2, h, r); P.r(x, y + 2, w, 2, r); P.r(x + Math.floor(w / 2) - 3, y - 2, 2, 2, r); P.r(x + Math.floor(w / 2) + 1, y - 2, 2, 2, r); };
+    box(3, 56, 12, 10, "#e04848", "#ffe066"); box(33, 58, 11, 8, "#2f86d6", "#ffffff"); box(16, 61, 9, 6, "#5cc27a", "#ff6b6b");
+  }, { solid: [-14, -8, 28, 8], anim: "xmas", light: [0, -36, 56] });
+
   A.prop = function (kind, arg) {
     const key = kind + ":" + (arg || "");
     if (A._pc && A._pc[key]) return A._pc[key];
@@ -461,6 +483,15 @@
     if (!S) return null;
     const rows = spriteRows(S);
     return { rows, pal: spritePal(S), w: Math.max(...rows.map((r) => r.length)), h: rows.length };
+  };
+  // сколько пустых строк сверху у спрайта: шапка и корона садятся прямо на голову
+  const TOPS = {};
+  A.spriteTop = function (name) {
+    if (TOPS[name] !== undefined) return TOPS[name];
+    const I = A.spriteInfo(name);
+    let t = 0;
+    if (I) while (t < I.h - 1 && !/[^.]/.test(I.rows[t].replace(/[^.]/g, (ch) => (I.pal[ch] ? ch : ".")))) t++;
+    return (TOPS[name] = t);
   };
   A.sprite = function (name, mode) {
     const key = name + ":" + (mode || "");

@@ -137,7 +137,7 @@
   });
 
   // ---------- кнопка действия (телефон) ----------
-  const ACT = { npc: "Говорить", door: "Войти", statue: "Смотреть", board: "Читать", kiosk: "Терминал", arcade: "Играть", mailbox: "Почта", lot: "Читать", gate: "Читать", bin: "Открыть", fountain: "Желание" };
+  const ACT = { npc: "Говорить", door: "Войти", statue: "Смотреть", board: "Читать", kiosk: "Терминал", arcade: "Играть", mailbox: "Почта", lot: "Читать", gate: "Читать", bin: "Открыть", fountain: "Желание", gift: "Подарок" };
   let lastNear = null;
   function near(o) {
     const hide = !o || busy();
@@ -202,6 +202,7 @@
     if (o.kind === "lot") return say([{ name: "Табличка", text: "Свободный участок. Скоро здесь появится дом нового ученика. Строители обещают успеть к следующему сезону." }]);
     if (o.kind === "gate") return say(D.gateText(o.district).map((t, i) => ({ sprite: i === 2 ? "glitch" : null, name: i === 2 ? "Строитель" : "Застава", text: t })));
     if (o.kind === "bin") return bin();
+    if (o.kind === "gift") return gift();
     if (o.kind === "fountain") return say([{ name: "Фонтан данных", text: "Ты бросаешь в фонтан монетку-бит и загадываешь желание: " + pick(D.WISHES) + "." }]);
   }
 
@@ -322,7 +323,8 @@
       if (mine) return myHome();
       const st = h.student || {};
       SND.play("knock");
-      return say([{ name: "Дом: " + st.nick, text: `Тук-тук! Никто не открывает. ${st.nick} гуляет где-то рядом: поищи на улице.` }]);
+      const rk = City.rankOf(st.id);
+      return say([{ name: "Дом: " + st.nick, text: `Тук-тук! Никто не открывает. ${st.nick} гуляет где-то рядом: поищи на улице.` + (rk && rk <= 3 ? ` На крыше флажок: ${rk} место в общем рейтинге уроков!` : "") }]);
     }
     if (h.talk === "ram") return say([{ name: "RAM-дом", text: "Здесь живут данные запущенных программ. Выключи свет, и все разбегутся: оперативная память без питания всё забывает." }]);
     if (h.talk === "school") return say([{ sprite: "bitCool", name: "Школа сисадминов", text: "Здесь проходят наши уроки. Звонок через… ну, когда учитель скажет." }]);
@@ -358,7 +360,31 @@
   function board() {
     const left = 12 - badgeCount();
     say([{ name: "Доска объявлений", text: `Жителям Памятьвиля! 1. Собери 12 значков уроков: у каждого здания свой герой с испытанием (осталось ${left}). 2. Найди 8 битов, которые рассыпал Глюк (найдено ${bitCount()}). 3. Терминал у Папки C:\\ понимает команды. Начни с help.` },
-      { name: "Доска объявлений", text: "4. Памятник на площади ставим лучшему игроку сезона по рейтингу уроков. Хочешь свой памятник? Играй в игры уроков!" }]);
+      { name: "Доска объявлений", text: "4. Памятник на площади ставим лучшему игроку сезона по рейтингу уроков, а на домах тройки лидеров висят флажки. Хочешь свой памятник? Играй в игры уроков!" },
+      Wd.winter ? { name: "Доска объявлений", text: "5. С Новым годом! На площади стоит ёлка, под ней подарок для каждого жителя. Не забудь забрать свой." } : null]);
+  }
+  const NY = [
+    "На ёлке 12 огоньков: по одному на каждый урок. Горят по очереди, как биты в счётчике.",
+    "Звезду на макушку повесил Кернел. С правами администратора, конечно.",
+    "Глюк хотел утащить гирлянду, но Висяк завис прямо на ней. Пришлось снимать задачу.",
+    "Под ёлкой нашёлся бэкап прошлого года. Удалятор очень расстроился.",
+    "Лагозавр поздравил всех с Новым годом. Поздравление дошло только к Рождеству.",
+  ];
+  function gift() {
+    const m = City.me();
+    if (!S.gift) {
+      S.gift = 1; S.hat = 1; City.save();
+      SND.play("badge"); City.burst(City.player.x, City.player.y - 30, ["#ff3b3b", "#ffffff", "#5cf29a", "#ffe066"], 36); City.fireworks(4);
+      return say([
+        { name: "Подарок под ёлкой", text: `Под ёлкой коробка, на ней написано: «${m.nick}». Внутри новогодняя шапка! Теперь ты гуляешь по городу в ней.` },
+        { sprite: "bitHappy", name: "Бит", text: `С Новым годом, ${m.nick}! Пусть в новом году компьютеры не зависают, пинг будет маленьким, а бэкап всегда под рукой.` },
+      ]);
+    }
+    say([{ name: "Новогодняя ёлка", text: pick(NY), opts: [
+      { t: S.hat ? "Снять шапку" : "Надеть шапку", f: () => { S.hat = S.hat ? 0 : 1; City.save(); toast(S.hat ? "Шапка снова на тебе" : "Шапка в рюкзаке"); return "close"; } },
+      { t: "Устроить салют!", cls: "main", f: () => { City.fireworks(6); SND.play("fanfare"); return "close"; } },
+      { t: "Пока!" },
+    ] }]);
   }
   function bin() {
     if (!S.bits[2]) return say([{ name: "Корзина", text: "В Корзине лежат удалённые файлы: " + D.BIN.join(", ") + ". И ещё что-то блестящее…", opts: [
@@ -371,15 +397,17 @@
   // ---------- памятник чемпиону ----------
   function statue() {
     const c = Wd.statue.champ;
-    if (!c) return say([{ sprite: "bit", name: "Памятник", text: "Пока тут стоит золотой Бит. Как только в рейтинге уроков 9–12 появится лидер, здесь встанет его памятник!" }]);
+    if (!c) return say([{ sprite: "bit", name: "Памятник", text: "Пока тут стоит золотой Бит. Как только в рейтинге уроков появится лидер, здесь встанет его памятник!" }]);
     const top = (City.champTop || []).slice(0, 3).map((x, i) => `${i + 1}. ${x.nick}: ${fmt(x.score)}`).join("; ");
-    say([{ sprite: c.sprite, name: "Памятник чемпиону", text: `Чемпион сезона 3 по рейтингу уроков 9–12: ${c.nick}, ${fmt(c.score)} очков.` + (c.id === S.me ? " Это же ты! Поздравляем!" : " Обгонишь?") }, top ? { name: "Табличка", text: "Тройка лидеров: " + top + "." } : null]);
+    say([{ sprite: c.sprite, name: "Памятник чемпиону", text: `Лидер общего рейтинга всех уроков с играми: ${c.nick}, ${fmt(c.score)} очков.` + (c.id === S.me ? " Это же ты! Поздравляем!" : " Обгонишь?") }, top ? { name: "Табличка", text: "Тройка лидеров: " + top + "." } : null]);
   }
+  City.rankOf = (id) => { const L = City.champTop || []; const i = L.findIndex((x) => x.id === id); return i >= 0 && L[i].score > 0 ? i + 1 : 0; };
   const fmt = (n) => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   function loadChamp() {
-    const ids = ["l09", "l10", "l11", "l12"];
+    const ids = Object.keys(window.LEADERBOARD_GAMES || { l09: 1, l10: 1, l11: 1, l12: 1 });
+    const teacherIds = City.students().filter((s) => s.teacher).map((s) => s.id);
     const tot = {};
-    const add = (res) => { if (res && res.total) res.total.forEach((r) => { const t = tot[r.id] || (tot[r.id] = { id: r.id, nick: r.nick, score: 0 }); t.score += r.score; }); };
+    const add = (res) => { if (res && res.total) res.total.forEach((r) => { if (teacherIds.includes(r.id)) return; const t = tot[r.id] || (tot[r.id] = { id: r.id, nick: r.nick, score: 0 }); t.score += r.score; }); };
     const apply = () => {
       const list = Object.values(tot).sort((a, b) => b.score - a.score);
       City.champTop = list;
@@ -787,6 +815,7 @@
       else who(true);
     } else if (!S.seen.intro) intro();
     else setTimeout(() => toast("С возвращением, " + City.me().nick + "!"), 400);
+    if (Wd.winter && !S.gift) setTimeout(() => toast("В Памятьвиле Новый год! Под ёлкой на площади ждёт подарок.", "bit"), 3200);
     root.classList.add("ready");
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();

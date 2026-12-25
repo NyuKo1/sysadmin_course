@@ -108,7 +108,16 @@
     g.translate(-cx * CH * T, -cy * CH * T);
     for (let ty = cy * CH; ty < Math.min(Wd.H, (cy + 1) * CH); ty++)
       for (let tx = cx * CH; tx < Math.min(Wd.W, (cx + 1) * CH); tx++)
-        A.paintTile(P, Wd.ground[ty * Wd.W + tx], tx, ty, (dx2, dy2) => Wd.at(tx + dx2, ty + dy2));
+        {
+          const k = Wd.ground[ty * Wd.W + tx];
+          A.paintTile(P, k, tx, ty, (dx2, dy2) => Wd.at(tx + dx2, ty + dy2));
+          if (Wd.winter && (k === "g" || k === "f" || k === "x" || k === "b")) { // зимой город припорошило
+            const n = k === "b" ? 4 : 8;
+            for (let i = 0; i < n; i++) { const x = tx * T + Math.floor(A.hash(tx, ty, 300 + i) * 15), y = ty * T + Math.floor(A.hash(tx, ty, 400 + i) * 16); P.r(x, y, A.hash(tx, ty, 500 + i) < 0.5 ? 2 : 1, 1, A.hash(tx, ty, 600 + i) < 0.6 ? "#eef6ff" : "#c9dcef"); }
+            if (A.hash(tx, ty, 703) < 0.3) P.r(tx * T + Math.floor(A.hash(tx, ty, 704) * 10), ty * T + Math.floor(A.hash(tx, ty, 705) * 14), 4, 2, "#dfeaf6");
+            if (A.hash(tx, ty, 700) < 0.25) P.r(tx * T + 3 + Math.floor(A.hash(tx, ty, 701) * 6), ty * T + 4 + Math.floor(A.hash(tx, ty, 702) * 8), 5, 2, "#eef6ff");
+          }
+        }
     chunks.set(k, c);
     return c;
   }
@@ -453,6 +462,8 @@
     if (n.talking && !City.busy()) n.talking = false;
     n.bob = City.fx.party > 0 ? Math.abs(Math.sin(time * 8 + n.x)) * 4 : 0;
     if (n.hiddenUntil) { if (Date.now() < n.hiddenUntil) { n.hidden = true; return; } n.hidden = false; n.hiddenUntil = 0; }
+    if (n.kind === "teacher") n.hidden = S.me === n.id;
+    if (n.hidden && n.kind === "teacher") return;
     // кто гуляет с игроком, тот идёт следом, а не стоит на своём месте
     const walking = !!S.pet && n.sprite === S.pet;
     if (walking !== !!n.petAway) { n.petAway = walking; n.hidden = walking; if (!walking) { n.x = n.hx; n.y = n.hy; } }
@@ -595,6 +606,16 @@
       for (let i = 0; i < 4; i++) { const g = vx.createRadialGradient(cx + VW * (0.5 + 0.4 * Math.sin(time * 1.3 + i * 1.6)), cy + VH * (0.5 + 0.4 * Math.cos(time * 1.1 + i)), 4, cx + VW * (0.5 + 0.4 * Math.sin(time * 1.3 + i * 1.6)), cy + VH * (0.5 + 0.4 * Math.cos(time * 1.1 + i)), 120); g.addColorStop(0, `hsla(${(time * 120 + i * 90) % 360},100%,60%,0.35)`); g.addColorStop(1, "rgba(0,0,0,0)"); vx.fillStyle = g; vx.fillRect(cx, cy, VW, VH); }
       vx.globalCompositeOperation = "source-over";
     }
+    if (Wd.winter && !City.fx.rain) {
+      const k = reduced() ? 40 : 130;
+      for (let i = 0; i < k; i++) {
+        const h1 = A.hash(i, 11, 3), h2 = A.hash(i, 17, 5), sp = 14 + h1 * 22;
+        const x = cx + ((((h2 * 977 - cx * 0.25 + Math.sin(time * 0.8 + i) * 8) % VW) + VW) % VW);
+        const y = cy + ((((h1 * 613 + time * sp - cy * 0.25) % VH) + VH) % VH);
+        vx.fillStyle = i % 3 ? "rgba(255,255,255,0.85)" : "rgba(220,236,255,0.7)";
+        vx.fillRect(Math.round(x), Math.round(y), i % 5 === 0 ? 2 : 1, i % 5 === 0 ? 2 : 1);
+      }
+    }
     if (City.fx.rain > 0) { for (let i = 0; i < 70; i++) { const h = A.hash(i, 3, 9), x = cx + ((h * 997 + time * 20) % VW), y = cy + ((A.hash(i, 5, 2) * VH + time * (90 + h * 60)) % VH); A.text(vx, h < 0.5 ? "0" : "1", Math.round(x), Math.round(y), "rgba(143,220,255,0.8)"); } }
     vx.setTransform(1, 0, 0, 1, 0, 0);
     // на экран
@@ -611,6 +632,16 @@
       if (o.img.anim) o.img.anim(vx, t, o.x, o.y, night > 0.2);
       if (o.img.fire) for (let k = 0; k < 10; k++) { const x = o.x + 14 + k * 23, f = Math.sin(t / 90 + k) * 2; vx.fillStyle = "#ff7a2f"; vx.fillRect(x, o.y + 34 + f, 6, 8 - f); vx.fillStyle = "#ffe066"; vx.fillRect(x + 2, o.y + 38 + f, 2, 4); }
       if (o.img.beacon) { const a = (t / 900) % (Math.PI * 2); vx.fillStyle = "rgba(255,240,150,0.35)"; vx.beginPath(); vx.moveTo(o.x + 60, o.y + 21); vx.lineTo(o.x + 60 + Math.cos(a) * 120 - 10, o.y + 21 + Math.sin(a) * 30); vx.lineTo(o.x + 60 + Math.cos(a) * 120 + 10, o.y + 21 + Math.sin(a) * 30 + 8); vx.fill(); }
+      if (o.home && City.rankOf) { // флажок на крыше у тройки лидеров рейтинга
+        const r = City.rankOf(o.home);
+        if (r && r <= 3) {
+          const px = o.x + 18, py = o.y + 14, wave = Math.floor(t / 250) % 2;
+          vx.fillStyle = "#2b2f3a"; vx.fillRect(px, py - 22, 2, 24);
+          vx.fillStyle = ["#ffd23f", "#d8dde8", "#e08a4a"][r - 1]; vx.fillRect(px + 2, py - 22, 13, 9 + wave); vx.fillRect(px + 15, py - 21 + wave, 2, 7);
+          vx.fillStyle = ["#a8741f", "#8a91a1", "#8a4a1f"][r - 1]; vx.fillRect(px + 2, py - 14 + wave, 13, 1);
+          A.text(vx, String(r), px + 7, py - 20 + wave, "#14161c");
+        }
+      }
       if (o.locked) { // туман над будущим районом
         vx.fillStyle = "rgba(13,18,16,0.45)"; vx.fillRect(o.x, o.y, o.w, o.h);
       }
@@ -644,6 +675,11 @@
       const tw = A.textW(m[0]);
       A.text(vx, m[0], x + 28 - Math.floor(tw / 2), y + 13, m[1]);
       for (let i = 0; i < 6; i++) { vx.fillStyle = (i + Math.floor(t / 200)) % 2 ? m[1] : "#2b2f3a"; vx.fillRect(x + 6 + i * 8, y + 25, 4, 1); }
+    } else if (kind === "xmas") {
+      const cols = ["#ff3b3b", "#ffe066", "#5cf29a", "#6cc7ff", "#ff8fe0"];
+      const L = [[12, 20], [28, 18], [9, 31], [22, 33], [37, 29], [7, 44], [17, 45], [30, 43], [41, 46], [11, 53], [25, 55], [38, 53]];
+      L.forEach(([lx, ly], i) => { if ((Math.floor(t / 350) + i) % 3 === 0) return; vx.fillStyle = cols[(i + Math.floor(t / 1050)) % cols.length]; vx.fillRect(x + lx, y + ly, 2, 2); });
+      if (Math.floor(t / 300) % 4 === 0) { vx.fillStyle = "#ffffff"; vx.fillRect(x + 24, y - 2, 1, 2); vx.fillRect(x + 20, y + 4, 2, 1); vx.fillRect(x + 27, y + 4, 2, 1); }
     } else if (kind === "antenna") {
       vx.fillStyle = Math.floor(t / 600) % 2 ? "#ff3b3b" : "#5a1010"; vx.fillRect(x + 9, y, 3, 3);
     }
@@ -678,10 +714,21 @@
       vx.fillStyle = `rgba(255,224,102,${(0.18 + Math.sin(t / 300) * 0.08).toFixed(2)})`;
       vx.beginPath(); vx.ellipse(Math.round(x), Math.round(y - 2), 15, 5, 0, 0, Math.PI * 2); vx.fill();
     }
-    const h = drawSprite(vx, name, x, y, n.dir, o);
+    const h = drawSprite(vx, name, x, y, n.dir, o) - A.spriteTop(name);
     n.h = h;
-    if (n === player && S.crown) drawCrown(x, y - h - 2 + (o.moving && Math.abs(Math.sin(n.walk)) > 0.7 ? -1 : 0));
+    const headY = y - h - 2 + (o.moving && Math.abs(Math.sin(n.walk)) > 0.7 ? -1 : 0) - (o.bob || 0);
+    if (n === player && S.crown) drawCrown(x, headY);
+    else if (n === player && S.hat && Wd.winter) drawHat(x, headY + 7, n.dir);
     if (n.act === "frozen") { vx.fillStyle = "rgba(200,220,255,0.25)"; vx.fillRect(Math.round(x - 16), Math.round(y - h), 32, h); }
+    if (n.kind === "pet" && S.hat && Wd.winter && n.sprite) drawHat(x, y - h + 5, n.dir);
+  }
+  function drawHat(x, y, dir) { // новогодняя шапка
+    x = Math.round(x); y = Math.round(y);
+    const d = dir < 0 ? -1 : 1;
+    vx.fillStyle = "#b01c2e"; vx.fillRect(x - 6, y - 6, 12, 5); vx.fillRect(x - 4 + d, y - 9, 8, 3); vx.fillRect(x - 1 + d * 3, y - 11, 5, 2); vx.fillRect(x + d * 6 - 1, y - 10, 3, 3);
+    vx.fillStyle = "#e0384c"; vx.fillRect(x - 5, y - 6, 9, 2); vx.fillRect(x - 3 + d, y - 9, 5, 2);
+    vx.fillStyle = "#ffffff"; vx.fillRect(x - 7, y - 2, 14, 3); vx.fillRect(x + d * 7 - 1, y - 11, 3, 3);
+    vx.fillStyle = "#d8e2ee"; vx.fillRect(x - 7, y, 14, 1);
   }
   function drawCrown(x, y) {
     x = Math.round(x); y = Math.round(y);
@@ -763,7 +810,7 @@
       if (n.kind === "student" || n.kind === "teacher") tag(n.name, n.x, n.y - h - 7 - (n.bob || 0), n.color || "#e0a458", "#14161c");
       else if (d < 110) tag(n.act === "frozen" ? n.name + " (Не отвечает)" : n.name, n.x, n.y - h - 7 - (n.bob || 0), "rgba(20,22,28,0.78)", "#ffffff");
     });
-    tag(player.name, player.x, player.y - (player.h || 36) - 7 - (S.crown ? 9 : 0), S.crown ? "#ffd23f" : player.color || "#e0a458", "#14161c");
+    tag(player.name, player.x, player.y - (player.h || 36) - 7 - (S.crown ? 9 : S.hat && Wd.winter ? 6 : 0), S.crown ? "#ffd23f" : player.color || "#e0a458", "#14161c");
     // подсказка «можно поговорить»
     const nr = City.near;
     if (nr && !City.busy()) {
