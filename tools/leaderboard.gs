@@ -68,6 +68,12 @@ var MAX_SCORE = {
   "l12-loop": 25000,
   "l12-pc": 20000,
   "l12-boss": 25000,
+  // Луна-парк «Разгон» в городе (city.html): игры для веселья
+  "fun-stack": 3000,
+  "fun-run": 200000,
+  "fun-snake": 5000,
+  "fun-whack": 30000,
+  "fun-catch": 30000,
 };
 // Какие игры входят в урок (для «Общего зачёта» по уроку).
 var LESSONS = {
@@ -79,6 +85,7 @@ var LESSONS = {
   l10: ["l10-ext", "l10-paths", "l10-term", "l10-boss"],
   l11: ["l11-os", "l11-bash", "l11-desk", "l11-boss"],
   l12: ["l12-app", "l12-loop", "l12-pc", "l12-boss"],
+  fun: ["fun-stack", "fun-run", "fun-snake", "fun-whack", "fun-catch"],
 };
 var MIN_SECONDS = 15;    // не чаще одной отправки за столько секунд на ученика
 var MAX_PIN_FAILS = 5;   // столько неверных PIN за 10 минут, потом пауза

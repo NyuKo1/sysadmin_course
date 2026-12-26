@@ -98,7 +98,7 @@
         const cur = me();
         body.innerHTML = `<h3>Кто играет?</h3>
           <p class="muted">${online ? "Найди свой ник. Потом введи PIN из 4 цифр, его выдаёт учитель." : "Рейтинг класса учитель ещё не подключил. Выбери себя: рекорды сохранятся на этом устройстве."}</p>
-          <div class="lb-pick">${students().map((s) => `<button type="button" class="lb-who${cur && cur.id === s.id ? " me" : ""}" data-id="${esc(s.id)}">${avatar(s.id, s.nick)}<span>${esc(s.nick)}</span></button>`).join("")}</div>
+          <div class="lb-pick">${students().filter((s) => !s.moved).map((s) => `<button type="button" class="lb-who${cur && cur.id === s.id ? " me" : ""}" data-id="${esc(s.id)}">${avatar(s.id, s.nick)}<span>${esc(s.nick)}</span></button>`).join("")}</div>
           ${cur ? `<p><button type="button" class="linkbtn" data-out>Выйти (${esc(cur.nick)})</button></p>` : ""}`;
         const first = body.querySelector(".lb-who");
         if (first) first.focus({ preventScroll: true });
@@ -251,6 +251,8 @@
 
   function rowsHTML(rows, compact, tab) {
     const m = me();
+    const gone = new Set(students().filter((s) => s.moved).map((s) => s.id)); // переехали: в рейтинге не показываем
+    rows = rows.filter((r) => !gone.has(r.id));
     if (!rows.length) return `<li class="lb-empty muted">Пока пусто. Сыграй первым!</li>`;
     let rank = 0, prev = null;
     const ranked = rows.map((r, i) => { if (r.score !== prev) { rank = i + 1; prev = r.score; } return Object.assign({ rank }, r); });

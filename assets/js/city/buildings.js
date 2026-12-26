@@ -401,7 +401,7 @@
   });
 
   // ---------- домик ученика ----------
-  B.house = (col, seed) => make(84, 80, (P, win, o) => {
+  B.house = (col, seed, moved) => make(84, 80, (P, win, o) => {
     const R = A.rng(seed || 7), roofC = A.shade(col, 0.62), wallC = ["#f3e6cf", "#e8eef5", "#f5e1e1", "#e6f2e1", "#efe7f7"][Math.floor(R() * 5)];
     roof(P, 2, 6, 80, 30, roofC, { vent: R() < 0.5 });
     if (R() < 0.6) { P.r(60, 0, 9, 12, "#6a3a2a"); P.r(60, 0, 9, 2, "#3a1a10"); }
@@ -409,9 +409,24 @@
     windowAt(P, win, 14, 46, 14, 12, A.shade(roofC, 0.7));
     windowAt(P, win, 56, 46, 14, 12, A.shade(roofC, 0.7));
     door(P, 35, 52, 14, 24, A.shade(col, 0.5));
+    o.door = { x: 42 };
+    if (moved) { // хозяин переехал: окна заколочены, свет не горит, на двери табличка
+      win.length = 0;
+      [[14, 46], [56, 46]].forEach(([x, y]) => {
+        P.r(x, y, 14, 12, "#2a2f3a"); P.r(x, y + 6, 14, 6, "#222631");
+        P.r(x - 2, y + 2, 18, 3, C.woodD); P.r(x - 2, y + 2, 18, 2, C.wood);
+        P.r(x - 2, y + 8, 18, 3, C.woodD); P.r(x - 2, y + 8, 18, 2, C.woodL);
+        P.p(x, y + 3, "#3a3a3a"); P.p(x + 13, y + 9, "#3a3a3a");
+      });
+      P.line(35, 54, 48, 74, C.woodD); P.line(36, 54, 49, 74, C.wood);
+      P.line(48, 54, 35, 74, C.woodD); P.line(49, 54, 36, 74, C.wood);
+      P.r(25, 37, 34, 8, "#f3ead2"); P.r(25, 44, 34, 1, "#b9a37a"); P.r(26, 36, 2, 2, "#6c7280"); P.r(56, 36, 2, 2, "#6c7280");
+      A.text(P.ctx, "ПЕРЕЕХАЛ", 27, 39, "#7a431c");
+      for (let i = 0; i < 5; i++) P.p(13 + i * 3, 62, "#7a6a4a"); // клумба завяла
+      return;
+    }
     // клумба под окном
     for (let i = 0; i < 5; i++) { P.p(13 + i * 3, 61, ["#ff6b6b", "#ffe066", "#ff8fe0", "#ffffff", "#6cc7ff"][i]); P.p(13 + i * 3, 62, C.leafL); }
-    o.door = { x: 42 };
   });
 
   // ---------- закрытые районы: силуэты будущих сезонов ----------
@@ -448,4 +463,5 @@
       }
     });
   };
+  B._h = { make, wall, roof, flatRoof, windowAt, door, signBoard }; // для луна-парка (park-art.js)
 })();

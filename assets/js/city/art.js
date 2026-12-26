@@ -457,6 +457,7 @@
     box(3, 56, 12, 10, "#e04848", "#ffe066"); box(33, 58, 11, 8, "#2f86d6", "#ffffff"); box(16, 61, 9, 6, "#5cc27a", "#ff6b6b");
   }, { solid: [-14, -8, 28, 8], anim: "xmas", light: [0, -36, 56] });
 
+  A.mk = mk; A.PROPS = PROPS; // луна-парк добавляет свои предметы (park-art.js)
   A.prop = function (kind, arg) {
     const key = kind + ":" + (arg || "");
     if (A._pc && A._pc[key]) return A._pc[key];

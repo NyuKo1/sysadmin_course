@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   const A = window.CityArt, B = A.B, T = A.T;
-  const W = 100, H = 92;
+  const W = 100, H = 120;
 
   window.CityWorld = { build };
 
@@ -71,6 +71,8 @@
     fill(17, 71, 39, 72, "p"); fill(42, 71, 82, 72, "p");
     fill(17, 79, 39, 80, "p"); fill(42, 79, 82, 80, "p");
     fill(17, 90, 82, 91, "p");
+    // Луна-парк «Разгон»: аллеи и площадка у колеса
+    fill(40, 92, 41, 118, "P"); fill(18, 99, 81, 100, "P"); fill(19, 112, 37, 118, "P"); fill(42, 113, 81, 116, "P");
     // клумбы и цветы
     [[30, 20], [31, 20], [57, 22], [58, 22], [36, 42], [37, 42], [44, 42], [45, 42], [20, 66], [21, 66], [60, 66], [61, 66], [74, 88], [75, 88], [26, 88], [27, 88]].forEach(([x, y]) => { if (at(x, y) === "g") ground[y * W + x] = "f"; });
 
@@ -79,6 +81,7 @@
       { id: "center", name: "Центр Памятьвиля", month: 1, open: true, x0: 16, y0: 19, x1: 63, y1: 47 },
       { id: "proc", name: "Процессорск", month: 2, open: true, x0: 64, y0: 19, x1: 99, y1: 47 },
       { id: "drv", name: "Драйверная улица", month: 3, open: true, x0: 16, y0: 48, x1: 82, y1: 91 },
+      { id: "park", name: "Луна-парк «Разгон»", sub: "Игры, рекорды и Гигаколесо", open: true, x0: 16, y0: 92, x1: 82, y1: 119 },
       { id: "pixel", name: "Пиксельный квартал", month: 4, x0: 0, y0: 55, x1: 15, y1: 91, teaser: "pixel", tx: 1, ty: 80, gate: [16, 71.5] },
       { id: "net", name: "Сетевой порт", month: 5, x0: 0, y0: 19, x1: 15, y1: 54, teaser: "port", tx: 9, ty: 44, gate: [16, 32.5] },
       { id: "cloud", name: "Облачная гора", month: 6, x0: 0, y0: 0, x1: 33, y1: 15, teaser: "mountain", tx: 1, ty: 15, gate: [22.5, 16] },
@@ -147,11 +150,11 @@
     studs.forEach((s, i) => {
       const sl = slots[i];
       if (!sl) return;
-      const b = B.house(s.color || "#8fdcff", 11 + i * 7);
-      const o = building(b, sl[0], sl[1], { home: s.id, label: "Дом: " + s.nick, student: s });
-      prop("mailbox", Math.round(sl[0] * T) + 74, sl[1] * T + 14, s.color || "#8fdcff");
+      const b = B.house(s.color || "#8fdcff", 11 + i * 7, !!s.moved);
+      const o = building(b, sl[0], sl[1], { home: s.id, label: "Дом: " + s.nick, student: s, moved: !!s.moved });
+      prop("mailbox", Math.round(sl[0] * T) + 74, sl[1] * T + 14, s.moved ? "#9aa0ad" : s.color || "#8fdcff");
       hot.push({ kind: "mailbox", x: Math.round(sl[0] * T) + 74, y: sl[1] * T + 18, r: 14, student: s });
-      houses.push({ s, o, door: [Math.round(sl[0] * T) + b.door.x, sl[1] * T + 12] });
+      houses.push({ s, o, moved: !!s.moved, door: [Math.round(sl[0] * T) + b.door.x, sl[1] * T + 12] });
     });
     // свободные участки
     slots.slice(studs.length).forEach(([x, by], i) => {
@@ -166,6 +169,31 @@
     prop("bench", 340, 1400); prop("bench", 470, 1420); prop("lamp", 380, 1390); prop("lamp", 560, 1390);
     prop("treePink", 290, 1340, 31); prop("treePink", 520, 1350, 32); prop("tree", 600, 1430, 33); prop("tree", 860, 1360, 34);
     prop("treeLed", 1000, 1380, 35); prop("treeBlue", 1120, 1420, 36); prop("bushBerry", 1240, 1400, 37); prop("tree", 1290, 1360, 38);
+
+    // ---------- Луна-парк «Разгон» ----------
+    prop("parkArch", 656, 1520, null, { walk: true });
+    solidTiles(37, 94, 37, 94); solidTiles(44, 94, 44, 94);
+    // Гигаколесо: центр (448, 1732), низ опор 1856
+    const wheel = { t: "wheel", x: 448, y: 1856, base: 1856, ang: 0, box: [448 - 116, 1856 - 236, 232, 244] };
+    objs.push(wheel);
+    solidRect(448 - 70, 1844, 140, 8);
+    hot.push({ kind: "wheel", x: 448, y: 1876, r: 30 });
+    prop("booth", 548, 1872); hot.push({ kind: "wheel", x: 548, y: 1880, r: 20 });
+    // зал игровых автоматов и автоматы у входа
+    building(B.funHall(), 47, 112, { label: "Зал игровых автоматов", talk: "funhall" });
+    [["stack", 772], ["run", 808], ["snake", 904], ["whack", 940], ["catch", 976]].forEach(([g, x]) => { prop("funCab", x, 1830, g); hot.push({ kind: "fun", game: g, x, y: 1840, r: 17 }); });
+    prop("records", 1084, 1814); hot.push({ kind: "records", x: 1084, y: 1824, r: 30 });
+    prop("carousel", 1236, 1852); hot.push({ kind: "carousel", x: 1236, y: 1862, r: 34 });
+    prop("balloons", 904, 1644); hot.push({ kind: "balloons", x: 904, y: 1652, r: 18 });
+    prop("popcorn", 560, 1644); hot.push({ kind: "popcorn", x: 560, y: 1652, r: 18 });
+    // гирлянды над аллеями: столбы, между ними провода с лампочками
+    const strings = [];
+    const poles = [[624, 1560], [688, 1560], [624, 1700], [688, 1700], [624, 1840], [688, 1840], [320, 1580], [480, 1580], [840, 1580], [1000, 1580], [1160, 1580], [1290, 1580]];
+    poles.forEach(([x, y]) => prop("garPole", x, y, null, { walk: true }));
+    [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [2, 3], [4, 5], [6, 7], [7, 0], [1, 8], [8, 9], [9, 10], [10, 11]].forEach(([a, b]) => strings.push([poles[a][0], poles[a][1] - 46, poles[b][0], poles[b][1] - 46]));
+    prop("bench", 560, 1730); prop("bench", 752, 1730); prop("bench", 1000, 1730); prop("bench", 1160, 1680);
+    [[592, 1620], [720, 1620], [592, 1780], [720, 1780], [300, 1640], [1310, 1640], [1100, 1880], [1320, 1820]].forEach(([x, y]) => prop("lamp", x, y));
+    [[290, 1720, "treeLed"], [300, 1890, "treePink"], [1300, 1720, "treeBlue"], [1180, 1760, "tree"], [1320, 1900, "treeLed"], [740, 1900, "bush"], [1010, 1900, "bushBerry"], [620, 1900, "treePink"]].forEach(([x, y, k], i) => prop(k, x, y, 60 + i));
 
     // ---------- деревья и кусты ----------
     const R = A.rng(20261226);
@@ -224,6 +252,6 @@
     // земля без прохода
     for (let i = 0; i < W * H; i++) if (!A.WALK[ground[i]]) block[i] = 1;
 
-    return { W, H, T, ground, block, objs, hot, lanes, districts, bits, houses, statue, school, at, free, winter };
+    return { W, H, T, ground, block, objs, hot, lanes, districts, bits, houses, statue, school, at, free, winter, wheel, strings };
   }
 })();

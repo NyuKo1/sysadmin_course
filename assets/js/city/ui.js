@@ -26,7 +26,7 @@
       <button class="cy-btn" type="button" data-cy="photo" aria-label="Сделать фото" title="Фото">📷</button>
       <button class="cy-btn" type="button" data-cy="menu" aria-label="Меню" title="Меню">☰</button>
     </div>
-    <canvas class="cy-mini" width="200" height="184" data-cy="mini" aria-label="Карта города" title="Карта (M)"></canvas>
+    <canvas class="cy-mini" width="${Wd.W * 2}" height="${Wd.H * 2}" data-cy="mini" aria-label="Карта города" title="Карта (M)"></canvas>
     <div class="cy-title" aria-live="polite"><b></b><span></span></div>
     <div class="cy-toasts" aria-live="polite"></div>
     <button class="cy-act" type="button" hidden data-cy="act">Говорить</button>
@@ -36,7 +36,8 @@
       <button class="cy-dlg-next" type="button" aria-label="Дальше">▶</button>
     </div>
     <div class="cy-panel" hidden role="dialog"><div class="cy-card"><button class="cy-x" type="button" aria-label="Закрыть">✕</button><div class="cy-card-in"></div></div></div>
-    <div class="cy-flash" hidden></div>`);
+    <div class="cy-flash" hidden></div>
+    <button class="cy-ride" type="button" hidden data-cy="ride">Выйти из кабинки</button>`);
   const $ = (s) => root.querySelector(s);
   const dlg = $(".cy-dlg"), panel = $(".cy-panel"), card = $(".cy-card-in"), act = $("[data-cy=act]");
 
@@ -137,7 +138,7 @@
   });
 
   // ---------- кнопка действия (телефон) ----------
-  const ACT = { npc: "Говорить", door: "Войти", statue: "Смотреть", board: "Читать", kiosk: "Терминал", arcade: "Играть", mailbox: "Почта", lot: "Читать", gate: "Читать", bin: "Открыть", fountain: "Желание", gift: "Подарок" };
+  const ACT = { npc: "Говорить", door: "Войти", statue: "Смотреть", board: "Читать", kiosk: "Терминал", arcade: "Играть", mailbox: "Почта", lot: "Читать", gate: "Читать", bin: "Открыть", fountain: "Желание", gift: "Подарок", fun: "Играть", records: "Рекорды", wheel: "Кататься", carousel: "Кататься", balloons: "Шарик", popcorn: "Попкорн" };
   let lastNear = null;
   function near(o) {
     const hide = !o || busy();
@@ -150,7 +151,7 @@
 
   // ---------- кто я: выбор героя ----------
   function who(first) {
-    const studs = City.students();
+    const studs = City.students().filter((s) => !s.moved);
     const guests = ["bit", "nibble", "pin", "joy", "klava", "radik", "konsol", "kvant"].filter((id) => window.HD_SPRITES[id]);
     openPanel(`
       <h2>${first ? "Кто ты?" : "Сменить героя"}</h2>
@@ -197,7 +198,13 @@
     if (o.kind === "statue") return statue();
     if (o.kind === "board") return board();
     if (o.kind === "kiosk") return term();
-    if (o.kind === "arcade") return arcade();
+    if (o.kind === "arcade") return City.fun.open("catch");
+    if (o.kind === "fun") return City.fun.open(o.game);
+    if (o.kind === "records") return City.fun.top();
+    if (o.kind === "wheel") return wheel();
+    if (o.kind === "carousel") return carousel();
+    if (o.kind === "balloons") return balloons();
+    if (o.kind === "popcorn") return say([{ name: "Попкорн", text: pick(POPCORN) }]);
     if (o.kind === "mailbox") return mailbox(o.student);
     if (o.kind === "lot") return say([{ name: "Табличка", text: "Свободный участок. Скоро здесь появится дом нового ученика. Строители обещают успеть к следующему сезону." }]);
     if (o.kind === "gate") return say(D.gateText(o.district).map((t, i) => ({ sprite: i === 2 ? "glitch" : null, name: i === 2 ? "Строитель" : "Застава", text: t })));
@@ -313,11 +320,47 @@
       { sprite: "nibbleHappy", name: "Нибл", text: "Корона теперь у тебя над головой. Всем видно!" },
     ]);
   }
-  City.ui = { busy, key, interact, near, toast, title, say, byteDone, map: () => mapPanel(), who };
+  City.ui = { busy, key, interact, near, toast, title, say, byteDone, map: () => mapPanel(), who, rideDone };
+
+  // ---------- луна-парк ----------
+  const POPCORN = [
+    "Попкорн с солью и битами. Хрустит, как старый жёсткий диск.",
+    "Продавец шепчет: «Сладкий попкорн для тех, кто побил рекорд». Похоже, рекорды тут любят все.",
+    "Ты берёшь стаканчик. Пять зёрен лопнули прямо в руке: это был разгон.",
+    "На стаканчике написано: «Не ешь над клавиатурой». Мудро.",
+  ];
+  const rideBtn = $("[data-cy=ride]");
+  rideBtn.addEventListener("click", () => City.rideEnd());
+  function wheel() {
+    say([{ sprite: "joyHappy", name: "Джой", text: S.rode ? "Ещё круг на Гигаколесе? Сверху снова будет видно весь Памятьвиль." : "Это Гигаколесо, самое высокое место в Памятьвиле! С самого верха виден весь город: все районы, здания уроков и даже дома ребят.", opts: [
+      { t: "Прокатиться!", cls: "main", f: () => { setTimeout(() => { City.rideStart(); rideBtn.hidden = false; }, 120); return "close"; } },
+      { t: "Потом" },
+    ] }]);
+  }
+  function rideDone() {
+    rideBtn.hidden = true;
+    if (!S.rode) { S.rode = Date.now(); City.save(); SND.play("badge"); toast("Ты увидел весь Памятьвиль с высоты!", "badge"); }
+    else toast("Спасибо, что катался на Гигаколесе!");
+  }
+  function carousel() {
+    say([{ name: "Карусель", text: "Карусель с лошадками и ракетами. Музыка играет, всё кружится!", opts: [
+      { t: "Прокатиться", cls: "main", f: () => { City.fx.party = 6; party(); SND.play("fanfare"); toast("Уи-и-и!"); return "close"; } },
+      { t: "Потом" },
+    ] }]);
+  }
+  const BALLOONS = [["#ff6b6b", "красный"], ["#ffe066", "жёлтый"], ["#5cf29a", "зелёный"], ["#6cc7ff", "голубой"], ["#ff8fe0", "розовый"]];
+  function balloons() {
+    say([{ name: "Шарики", text: S.balloon ? "Хочешь шарик другого цвета? Или отпустить в небо?" : "Воздушные шарики! Бесплатно для всех жителей Памятьвиля. Какой цвет?", opts: BALLOONS.map(([c, n]) => ({ t: n[0].toUpperCase() + n.slice(1), f: () => { S.balloon = c; City.save(); SND.play("pick"); toast("Теперь у тебя " + n + " шарик!"); return "close"; } })).concat(S.balloon ? [{ t: "Отпустить", f: () => { City.releaseBalloon && City.releaseBalloon(); S.balloon = null; City.save(); return "close"; } }] : []) }]);
+  }
 
   // ---------- двери ----------
   function door(h) {
     SND.play("door");
+    if (h.home && h.moved) {
+      const st = h.student || {};
+      return say([{ name: "Дом: " + st.nick, text: `Окна заколочены, на двери табличка: «${st.nick} переехал из Памятьвиля». Дом пустой, но соседи часто его вспоминают.` },
+        { name: "Записка в двери", text: "«Спасибо, Памятьвиль! Было весело. Делайте бэкапы и не скучайте!»" }]);
+    }
     if (h.home) {
       const mine = h.home === S.me;
       if (mine) return myHome();
@@ -327,6 +370,7 @@
       return say([{ name: "Дом: " + st.nick, text: `Тук-тук! Никто не открывает. ${st.nick} гуляет где-то рядом: поищи на улице.` + (rk && rk <= 3 ? ` На крыше флажок: ${rk} место в общем рейтинге уроков!` : "") }]);
     }
     if (h.talk === "ram") return say([{ name: "RAM-дом", text: "Здесь живут данные запущенных программ. Выключи свет, и все разбегутся: оперативная память без питания всё забывает." }]);
+    if (h.talk === "funhall") return say([{ sprite: "joyHappy", name: "Зал игровых автоматов", text: "Внутри пахнет попкорном и горячими процессорами. Во что сыграем?", opts: City.fun.ORDER.map((id) => ({ t: City.fun.GAMES[id].title, f: () => { City.fun.open(id); return "close"; } })).concat([{ t: "Рекорды класса", f: () => { City.fun.top(); return "close"; } }, { t: "Потом" }]) }]);
     if (h.talk === "school") return say([{ sprite: "bitCool", name: "Школа сисадминов", text: "Здесь проходят наши уроки. Звонок через… ну, когда учитель скажет." }]);
     const n = h.lesson, L = lessonOf(n) || {};
     const host = City.npcs.find((x) => x.def && x.def.quiz === n);
@@ -354,6 +398,7 @@
     ]);
   }
   function mailbox(st) {
+    if (st.moved) return say([{ name: "Почтовый ящик: " + st.nick, text: "Ящик пустой. Хозяин переехал, и почту теперь пересылают на его новый адрес." }]);
     if (st.id === S.me) return myHome();
     say([{ name: "Почтовый ящик: " + st.nick, color: st.color, sprite: st.sprite || st.id, text: st.line ? `В ящике открытка от ${st.nick}: «${st.line}»` : `Почтовый ящик ${st.nick}. Пока пусто.` }]);
   }
@@ -361,6 +406,7 @@
     const left = 12 - badgeCount();
     say([{ name: "Доска объявлений", text: `Жителям Памятьвиля! 1. Собери 12 значков уроков: у каждого здания свой герой с испытанием (осталось ${left}). 2. Найди 8 битов, которые рассыпал Глюк (найдено ${bitCount()}). 3. Терминал у Папки C:\\ понимает команды. Начни с help.` },
       { name: "Доска объявлений", text: "4. Памятник на площади ставим лучшему игроку сезона по рейтингу уроков, а на домах тройки лидеров висят флажки. Хочешь свой памятник? Играй в игры уроков!" },
+      { name: "Доска объявлений", text: "Новое! К югу от школы открылся Луна-парк «Разгон»: Гигаколесо, карусель и зал игровых автоматов. В каждой игре свой рейтинг класса, а лучших видно на доске рекордов и на дирижабле." },
       Wd.winter ? { name: "Доска объявлений", text: "5. С Новым годом! На площади стоит ёлка, под ней подарок для каждого жителя. Не забудь забрать свой." } : null]);
   }
   const NY = [
@@ -404,8 +450,8 @@
   City.rankOf = (id) => { const L = City.champTop || []; const i = L.findIndex((x) => x.id === id); return i >= 0 && L[i].score > 0 ? i + 1 : 0; };
   const fmt = (n) => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   function loadChamp() {
-    const ids = Object.keys(window.LEADERBOARD_GAMES || { l09: 1, l10: 1, l11: 1, l12: 1 });
-    const teacherIds = City.students().filter((s) => s.teacher).map((s) => s.id);
+    const ids = Object.keys(window.LEADERBOARD_GAMES || { l09: 1, l10: 1, l11: 1, l12: 1 }).filter((k) => /^l\d+$/.test(k)); // только уроки, без луна-парка
+    const teacherIds = City.students().filter((s) => s.teacher || s.moved).map((s) => s.id);
     const tot = {};
     const add = (res) => { if (res && res.total) res.total.forEach((r) => { if (teacherIds.includes(r.id)) return; const t = tot[r.id] || (tot[r.id] = { id: r.id, nick: r.nick, score: 0 }); t.score += r.score; }); };
     const apply = () => {
@@ -433,14 +479,15 @@
     SND.play("open");
   }
   function closePanel() {
-    if (panelKind === "arcade" && arc) arc.stop();
     panel.hidden = true; card.innerHTML = ""; panelKind = null; SND.play("close"); hud();
     City.view().screen.focus({ preventScroll: true });
   }
   panel.querySelector(".cy-x").addEventListener("click", () => { if (panelKind === "who" && !S.me && !S.guest) return; closePanel(); });
   panel.addEventListener("click", (e) => { if (e.target === panel && !(panelKind === "who" && !S.me && !S.guest)) closePanel(); });
-  function busy() { return !dlg.hidden || !panel.hidden; }
+  function busy() { return !dlg.hidden || !panel.hidden || (City.fun && City.fun.isOpen()) || (City.ride && City.ride.on); }
   function key(e) {
+    if (City.ride && City.ride.on) { if (e.code === "Escape") City.rideEnd(); return true; }
+    if (City.fun && City.fun.isOpen() && dlg.hidden) return City.fun.key(e);
     if (!dlg.hidden) {
       if (e.code === "Escape") { closeDlg(); return true; }
       const s = Q[qi];
@@ -455,7 +502,6 @@
     }
     if (!panel.hidden) {
       if (e.code === "Escape") { if (panelKind === "who" && !S.me && !S.guest) return true; closePanel(); return true; }
-      if (panelKind === "arcade" && arc) return arc.key(e);
       if (panelKind === "map" && e.code === "KeyM") { closePanel(); return true; }
       return /^Arrow/.test(e.code);
     }
@@ -476,6 +522,8 @@
       <div class="cy-bits">${Wd.bits.map((b) => `<span class="cy-bit${S.bits[b.id] ? " on" : ""}" title="${esc(S.bits[b.id] ? "Найден" : (S.heard && S.heard[b.id]) ? b.hint : "Спроси у ребят на улице")}">${S.bits[b.id] ? "1" : "0"}</span>`).join("")}</div>
       <ul class="cy-hints">${(() => { const left = Wd.bits.filter((b) => !S.bits[b.id]), heard = left.filter((b) => S.heard && S.heard[b.id]), rest = left.length - heard.length; return heard.map((b) => `<li>Бит спрятан ${esc(b.hint)}.</li>`).join("") + (rest ? `<li>${heard.length ? "Ещё" : "Пока неизвестно, где"} ${rest} ${rest === 1 ? "бит" : rest < 5 ? "бита" : "битов"}${heard.length ? " без подсказки" : ""}. Спрашивай ребят на улице: они видели, куда Глюк их спрятал.</li>` : ""); })()}</ul>
       ${S.crown ? '<p class="cy-crown">👑 Корона Байта у тебя!</p>' : ""}
+      <h3>Рекорды Луна-парка</h3>
+      <div class="cy-funrec">${City.fun.ORDER.map((id) => `<button type="button" data-fun="${id}"><span>${esc(City.fun.GAMES[id].title)}</span><b>${(S.fun && S.fun[id]) || "–"}</b></button>`).join("")}</div>
       <h3>Кто гуляет с тобой</h3>
       <div class="cy-who small">${pets.length ? pets.map(([sp, nm]) => `<button type="button" class="cy-whob${S.pet === sp ? " on" : ""}" data-pet="${esc(sp)}" title="${esc(nm)}"><span class="cy-ava">${A.spriteSVG(sp)}</span><b>${esc(nm)}</b></button>`).join("") + `<button type="button" class="cy-whob${!S.pet ? " on" : ""}" data-pet=""><b>Один</b></button>` : '<p class="muted">Поговори с героями и ребятами: их можно позвать гулять с собой.</p>'}</div>`, "bag");
   }
@@ -486,6 +534,8 @@
     if (p && panelKind === "bag") { S.pet = p.dataset.pet || null; City.save(); bag(); return; }
     const m = e.target.closest("[data-m]");
     if (m && panelKind === "menu") menuAct(m.dataset.m);
+    const fb = e.target.closest("[data-fun]");
+    if (fb && panelKind === "bag") { closePanel(); City.fun.open(fb.dataset.fun); }
   });
 
   // карта
@@ -500,12 +550,14 @@
     const pins = card.querySelector(".cy-pins");
     Wd.districts.forEach((d) => { pins.insertAdjacentHTML("beforeend", `<span class="cy-dname${d.open ? "" : " off"}" style="left:${(((d.x0 + d.x1) / 2) / Wd.W) * 100}%;top:${(((d.y0 + d.y1) / 2) / Wd.H) * 100}%">${esc(d.name)}${d.open ? "" : "<i>месяц " + d.month + "</i>"}</span>`); });
     Wd.hot.filter((h) => h.kind === "door" && h.lesson).forEach((h) => pins.insertAdjacentHTML("beforeend", `<button type="button" class="cy-pin${S.badges[h.lesson] ? " on" : ""}" data-pin="${h.lesson}" style="left:${(h.x / (Wd.W * T)) * 100}%;top:${(h.y / (Wd.H * T)) * 100}%" title="${esc(h.label)}">${h.lesson}</button>`));
+    [["🎡", "Гигаколесо", "wheel"], ["🕹", "Зал игровых автоматов", "fun"]].forEach(([ic, lb, k]) => { const h = Wd.hot.find((x) => x.kind === k); if (h) pins.insertAdjacentHTML("beforeend", `<button type="button" class="cy-pin park" data-spot="${h.x},${h.y}" data-label="${esc(lb)}" style="left:${(h.x / (Wd.W * T)) * 100}%;top:${(h.y / (Wd.H * T)) * 100}%" title="${esc(lb)}">${ic}</button>`); });
     const mine = Wd.houses.find((x) => x.s.id === S.me);
     if (mine) pins.insertAdjacentHTML("beforeend", `<button type="button" class="cy-pin home" data-home="1" style="left:${(mine.door[0] / (Wd.W * T)) * 100}%;top:${(mine.door[1] / (Wd.H * T)) * 100}%" title="Твой дом">⌂</button>`);
     pins.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-pin],[data-home]");
+      const b = e.target.closest("[data-pin],[data-home],[data-spot]");
       if (!b) return;
-      const d = b.dataset.home ? { x: mine.door[0], y: mine.door[1], label: "Твой дом" } : doorOf(Number(b.dataset.pin));
+      const sp = b.dataset.spot ? b.dataset.spot.split(",").map(Number) : null;
+      const d = sp ? { x: sp[0], y: sp[1], label: b.dataset.label } : b.dataset.home ? { x: mine.door[0], y: mine.door[1], label: "Твой дом" } : doorOf(Number(b.dataset.pin));
       closePanel();
       if (d) { City.walkTo(d.x, d.y + 4); toast("Идём: " + d.label); }
     });
@@ -558,9 +610,9 @@
     if (m === "help") { closePanel(); S.seen.intro = 0; return intro(); }
     if (m === "reset") {
       if (!confirm("Стереть значки, биты и спутников в городе? Очки в играх уроков останутся.")) return;
-      const me = S.me, guest = S.guest;
+      const me = S.me, guest = S.guest, fun = S.fun || {};
       Object.keys(S).forEach((k) => delete S[k]);
-      Object.assign(S, { v: 1, me, guest, x: null, y: null, badges: {}, bits: {}, met: {}, pet: null, light: "auto", zoom: 0, arcade: 0, seen: { intro: 1 } });
+      Object.assign(S, { v: 1, me, guest, fun, x: null, y: null, badges: {}, bits: {}, met: {}, pet: null, light: "auto", zoom: 0, arcade: 0, seen: { intro: 1 } });
       City.save(); location.reload();
     }
   }
@@ -650,7 +702,7 @@
         const d = Wd.districts.find((x) => x.name.toLowerCase().replace(/\s+/g, "_").startsWith(arg.replace(/\/$/, "").replace(/\s+/g, "_")) || x.id === arg);
         if (!d) { print(`cd: ${arg}: нет такого района. Набери ls`, "err"); break; }
         if (!d.open) { print(`cd: ${d.name}: доступ запрещён, район строится (месяц ${d.month})`, "err"); break; }
-        const spot = { center: [656, 600], proc: [1296, 552], drv: [656, 1000] }[d.id];
+        const spot = { center: [656, 600], proc: [1296, 552], drv: [656, 1000], park: [656, 1640] }[d.id];
         tp(spot[0], spot[1]); print("Перемещаюсь: " + d.name, "ok"); break;
       }
       case "home": tp(...(() => { const hs = Wd.houses.find((x) => x.s.id === S.me); return hs ? [hs.door[0], hs.door[1] + 8] : [656, 600]; })()); print("Дом, милый дом.", "ok"); break;
@@ -713,109 +765,25 @@
     const iv = setInterval(() => { if (!pre.isConnected) { clearInterval(iv); return; } x -= 2; pre.textContent = train.map((l) => (x >= 0 ? " ".repeat(x) + l : l.slice(-x))).join("\n"); out.scrollTop = out.scrollHeight; if (x < -60) { clearInterval(iv); pre.remove(); } }, 50);
   }
 
-  // ---------- мини-игра «Ловец битов» ----------
-  let arc = null;
-  function arcade() {
-    openPanel(`<div class="cy-arc"><div class="cy-arc-top"><b>Ловец битов</b><span data-a="score">Очки: 0</span><span data-a="best">Рекорд: ${S.arcade || 0}</span></div><canvas width="240" height="300" aria-label="Игра: лови биты в регистр"></canvas><div class="cy-arc-reg" data-a="reg"></div><p class="muted cy-arc-help">Лови биты 0 и 1: восемь подряд складываются в байт. Глюков не лови! ${City.coarse ? "Води пальцем по экрану." : "Стрелки ← → или мышь."}</p><button type="button" class="btn" data-a="go">Играть</button></div>`, "arcade");
-    arc = mkArcade(card.querySelector(".cy-arc"));
-  }
-  function mkArcade(box) {
-    const cv = box.querySelector("canvas"), g = cv.getContext("2d");
-    const W = 240, H = 300;
-    let st = null, raf = 0, last = 0, keysA = { l: 0, r: 0 };
-    function reset() { st = { x: 120, items: [], t: 0, spawn: 0, score: 0, lives: 3, reg: [], bytes: 0, over: false, flash: 0, msg: "" }; }
-    function draw() {
-      g.fillStyle = "#0b0f1a"; g.fillRect(0, 0, W, H);
-      for (let i = 0; i < 30; i++) { g.fillStyle = "#1a2040"; g.fillRect((i * 53) % W, ((i * 97 + (st ? st.t * 20 : 0)) % H), 1, 1); }
-      if (!st) { A.text(g, "НАЖМИ ИГРАТЬ", 84, 140, "#ffe066"); return; }
-      st.items.forEach((it) => {
-        if (it.k === "g") { const c = A.sprite("glitch"); if (c) g.drawImage(c, Math.round(it.x - c.width / 2), Math.round(it.y - c.height / 2)); else { g.fillStyle = "#ff6b6b"; g.fillRect(it.x - 8, it.y - 8, 16, 16); } }
-        else {
-          const x = Math.round(it.x), y = Math.round(it.y);
-          g.fillStyle = it.k === "1" ? "#a8741f" : "#2f6f9f"; g.fillRect(x - 9, y - 10, 18, 21);
-          g.fillStyle = it.k === "1" ? "#ffe066" : "#6cc7ff"; g.fillRect(x - 8, y - 10, 16, 19);
-          g.fillStyle = "#ffffff"; g.fillRect(x - 8, y - 10, 16, 2);
-          g.save(); g.translate(x - 3, y - 5); g.scale(2, 2); A.text(g, it.k, 0, 0, it.k === "1" ? "#7a4c12" : "#14304a"); g.restore();
-        }
-      });
-      // корзинка-регистр
-      g.fillStyle = st.flash > 0 ? "#ff6b6b" : "#5cf29a"; g.fillRect(Math.round(st.x - 20), H - 22, 40, 6);
-      g.fillStyle = "#2f7a50"; g.fillRect(Math.round(st.x - 20), H - 16, 40, 4);
-      g.fillStyle = "#ffffff"; A.text(g, "♥".repeat ? "" : "", 4, 4, "#fff");
-      for (let i = 0; i < 3; i++) { g.fillStyle = i < st.lives ? "#ff6b6b" : "#3a3f4a"; g.fillRect(6 + i * 10, 6, 7, 6); }
-      if (st.msg) { const w = A.textW(st.msg); g.fillStyle = "rgba(0,0,0,0.6)"; g.fillRect(120 - w / 2 - 4, 120, w + 8, 11); A.text(g, st.msg, 120 - w / 2, 123, "#ffe066"); }
-      if (st.over) { g.fillStyle = "rgba(0,0,0,0.6)"; g.fillRect(0, 0, W, H); A.text(g, "ИГРА ОКОНЧЕНА", 80, 130, "#ff6b6b"); A.text(g, "ОЧКИ: " + st.score, 96, 145, "#ffe066"); }
-    }
-    function regHTML() { const r = st.reg; return `<span class="cy-reg">${Array.from({ length: 8 }, (_, i) => `<i class="${r[i] == null ? "" : r[i] ? "one" : "zero"}">${r[i] == null ? "·" : r[i]}</i>`).join("")}</span>` + (st.last != null ? `<span class="cy-dec">${st.lastBin}₂ = ${st.last}</span>` : ""); }
-    function loop(now) {
-      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
-      if (st && !st.over) {
-        st.t += dt;
-        const sp = 170;
-        if (keysA.l) st.x -= sp * dt; if (keysA.r) st.x += sp * dt;
-        st.x = Math.max(20, Math.min(W - 20, st.x));
-        st.spawn -= dt;
-        const lvl = 1 + st.t / 25;
-        if (st.spawn <= 0) { st.spawn = Math.max(0.28, 0.8 - st.t / 90); const r = Math.random(); st.items.push({ x: 14 + Math.random() * (W - 28), y: -10, v: (60 + Math.random() * 50) * lvl, k: r < 0.18 + Math.min(0.15, st.t / 300) ? "g" : r < 0.6 ? "1" : "0" }); }
-        for (let i = st.items.length - 1; i >= 0; i--) {
-          const it = st.items[i]; it.y += it.v * dt;
-          if (it.y > H - 26 && it.y < H - 10 && Math.abs(it.x - st.x) < 24) {
-            st.items.splice(i, 1);
-            if (it.k === "g") { st.lives--; st.flash = 0.4; SND.play("bad"); st.reg = []; if (st.lives <= 0) end(); }
-            else {
-              st.reg.push(it.k === "1" ? 1 : 0); st.score += 1; SND.play("blip", it.k === "1" ? 880 : 660);
-              if (st.reg.length === 8) { const bin = st.reg.join(""); st.last = parseInt(bin, 2); st.lastBin = bin; st.bytes++; st.score += 10; st.reg = []; st.msg = "БАЙТ! +10"; setTimeout(() => { if (st) st.msg = ""; }, 900); SND.play("coin"); }
-            }
-            box.querySelector("[data-a=reg]").innerHTML = regHTML();
-            box.querySelector("[data-a=score]").textContent = "Очки: " + st.score;
-            continue;
-          }
-          if (it.y > H + 10) st.items.splice(i, 1);
-        }
-        if (st.flash > 0) st.flash -= dt;
-      }
-      draw();
-      raf = requestAnimationFrame(loop);
-    }
-    function end() {
-      st.over = true; SND.play("lose" in {} ? "bad" : "boom");
-      if (st.score > (S.arcade || 0)) { S.arcade = st.score; City.save(); box.querySelector("[data-a=best]").textContent = "Рекорд: " + st.score; toast("Новый рекорд Аркады: " + st.score + "!", "badge"); }
-      const b = box.querySelector("[data-a=go]"); b.hidden = false; b.textContent = "Ещё раз";
-    }
-    function startGame() { reset(); box.querySelector("[data-a=go]").hidden = true; box.querySelector("[data-a=reg]").innerHTML = regHTML(); box.querySelector("[data-a=score]").textContent = "Очки: 0"; SND.play("open"); }
-    box.querySelector("[data-a=go]").addEventListener("click", startGame);
-    const posFromEvent = (e) => { const r = cv.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * W; };
-    cv.addEventListener("pointerdown", (e) => { if (!st || st.over) return; st.x = posFromEvent(e); try { cv.setPointerCapture(e.pointerId); } catch (err) { /* нет */ } });
-    cv.addEventListener("pointermove", (e) => { if (!st || st.over) return; if (e.buttons || e.pointerType !== "mouse" || true) st.x = posFromEvent(e); });
-    last = performance.now(); raf = requestAnimationFrame(loop);
-    return {
-      stop() { cancelAnimationFrame(raf); st = null; },
-      key(e) {
-        const down = e.type !== "keyup";
-        if (e.code === "ArrowLeft" || e.code === "KeyA") { keysA.l = 1; setTimeout(() => (keysA.l = 0), 120); return true; }
-        if (e.code === "ArrowRight" || e.code === "KeyD") { keysA.r = 1; setTimeout(() => (keysA.r = 0), 120); return true; }
-        if ((e.code === "Space" || e.code === "Enter") && (!st || st.over)) { startGame(); return true; }
-        return down && /^Arrow/.test(e.code);
-      },
-    };
-  }
-
   function reduced() { return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
 
   // ---------- старт ----------
   function boot() {
+    const meSt = City.students().find((x) => x.id === S.me);
+    if (meSt && meSt.moved) { S.me = null; City.save(); City.applyMe(); City.spawnStudents(); }
     City.start();
     loadChamp();
     if (!S.me && !S.guest) {
       // уже входил в рейтинг? тогда сразу он
       let lb = null;
       try { lb = JSON.parse(localStorage.getItem("lb-me")); } catch (e) { lb = null; }
-      const st = lb && City.students().find((s) => s.id === lb.id);
+      const st = lb && City.students().find((s) => s.id === lb.id && !s.moved);
       if (st) { S.me = st.id; City.save(); City.applyMe(); City.spawnStudents(); const hs = Wd.houses.find((x) => x.s.id === S.me); if (hs) City.place(hs.door[0], hs.door[1] + 8); intro(); }
       else who(true);
     } else if (!S.seen.intro) intro();
     else setTimeout(() => toast("С возвращением, " + City.me().nick + "!"), 400);
     if (Wd.winter && !S.gift) setTimeout(() => toast("В Памятьвиле Новый год! Под ёлкой на площади ждёт подарок.", "bit"), 3200);
+    if (!S.seen.park) { S.seen.park = 1; City.save(); setTimeout(() => toast("Новое: к югу от школы открылся Луна-парк «Разгон»! Игры с рейтингом и Гигаколесо.", "badge"), Wd.winter && !S.gift ? 6400 : 3200); }
     root.classList.add("ready");
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();

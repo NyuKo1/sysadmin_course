@@ -1,6 +1,6 @@
 // Офлайн-режим: сохраняем весь сайт на устройство при первом заходе.
 // При добавлении новых страниц допишите их в FILES и поднимите VERSION.
-const VERSION = "v25";
+const VERSION = "v26";
 const CACHE = "pamyatvil-" + VERSION;
 
 const FILES = [
@@ -11,9 +11,11 @@ const FILES = [
   "./assets/img/city-preview.png",
   "./assets/js/city/art.js",
   "./assets/js/city/buildings.js",
+  "./assets/js/city/park-art.js",
   "./assets/js/city/world.js",
   "./assets/js/city/talk.js",
   "./assets/js/city/engine.js",
+  "./assets/js/city/fun.js",
   "./assets/js/city/ui.js",
   "./turnir.html",
   "./assets/css/turnir.css",
